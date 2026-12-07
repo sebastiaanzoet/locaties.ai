@@ -38,4 +38,5 @@ De workflow in `.github/workflows/pages.yml` publiceert de site bij elke push na
 ## Techniek
 
 - [Leaflet](https://leafletjs.com/) 1.9.4 met OpenStreetMap-kaarttegels
-- Vanilla HTML, CSS en JavaScript in één bestand, geen build-stap
+- Vanilla HTML, CSS en JavaScript, geen build-stap
+- Huisstijl volgens het locaties.ai-brandbook (diep bos, warm krijt, gebakken klei, salie; Manrope, Inter en Lora). `kas.webp` komt uit het brandbook
