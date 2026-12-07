@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Locatie spotter</title>
+<meta name="claude:search" content="Een kaart-app om locaties te spotten en te verzamelen. Je zet een pin op de kaart, geeft de plek een naam, categorie, tags, notities, foto's en een beoordeling, en zoekt of filtert later in je lijst. Lijkt op een scoutingboek voor film-, foto- en eventlocaties, met een kaart en een zijbalk.">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: een veldinstrument voor scouts: snel, zakelijk, zelfverzekerd.
+   IDEA: een stafkaart met prikspelden en een veldboekje ernaast.
+   PICTURE: de kaart zelf, schermvullend, met gekleurde spelden per categorie.
+   COLOUR and TYPE: wit papier, inktzwart, signaaloranje accent, diepblauw steun; Archivo breed voor titels.
+   LAYOUT: zijbalk links (zoeken, lijst), kaart rechts; onder 760px kaart boven, lijst eronder. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#101215);--panel:light-dark(#f6f6f4,#171a1e);--ink:light-dark(#141414,#eceae6);
+ --mute:light-dark(#62615d,#a3a19b);--line:light-dark(#dedcd6,#2b2f35);--acc:#ff5a1f;--blue:light-dark(#1d3fbf,#7d97ff);
+ --grid:light-dark(#eef0f2,#1a1e23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(300px,380px) minmax(0,1fr);height:100dvh}
+aside{display:flex;flex-direction:column;border-right:1px solid var(--line);background:var(--panel)}
+header{padding:18px 18px 12px;border-bottom:3px solid var(--ink)}
+h1{margin:0;font-size:32px;line-height:1.05;font-weight:800;font-stretch:118%;letter-spacing:-.01em}
+h1 b{color:var(--acc)}
+.sub{margin:4px 0 0;color:var(--mute);font-size:14px}
+.tools{padding:12px 18px;display:grid;gap:8px;border-bottom:1px solid var(--line)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+input[type=search],input[type=text],select,textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px}
+textarea{min-height:90px;resize:vertical}
+.btn{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-weight:600;white-space:nowrap}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.bad{color:#c62828}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{min-height:32px;padding:2px 12px;border-radius:99px;border:1px solid var(--line);background:var(--bg);font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:1px}
+.count{font-size:13px;color:var(--mute);padding:8px 18px 0}
+ul.list{list-style:none;margin:0;padding:8px 10px 18px;overflow-y:auto;flex:1}
+.item{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:10px 8px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+.item:hover,.item.sel{background:var(--bg);border-color:var(--line)}
+.thumb{width:56px;height:56px;border-radius:8px;background:var(--grid) center/cover;display:grid;place-items:center;color:#fff;font-weight:800;font-size:20px}
+.item h3{margin:0;font-size:16px;line-height:1.25}
+.meta{font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.empty{padding:28px 18px;color:var(--mute);text-align:center}
+main{position:relative}
+#map{position:absolute;inset:0;background-color:var(--grid);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:48px 48px}
+.leaflet-container{font:inherit}
+.hint{position:absolute;z-index:500;left:50%;top:16px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:600;font-size:15px;display:none;white-space:nowrap}
+.adding .hint{display:block}.adding #map{cursor:crosshair}
+.fab{position:absolute;z-index:500;right:16px;bottom:24px;display:flex;gap:8px}
+.fab .btn{box-shadow:0 4px 14px rgb(0 0 0/.18)}
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgb(0 0 0/.35)}
+.pin.sel{width:34px;height:34px;outline:3px solid var(--ink)}
+.pin.draft{background:var(--ink)!important;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{to{translate:0 -4px}}
+@media (prefers-reduced-motion:reduce){.pin.draft{animation:none}}
+.sheet{position:absolute;z-index:600;top:0;right:0;bottom:0;width:min(440px,100%);background:var(--bg);border-left:1px solid var(--line);box-shadow:-8px 0 30px rgb(0 0 0/.12);overflow-y:auto;padding:20px;display:none}
+.sheet.open{display:block}
+.sheet h2{margin:0 0 4px;font-size:26px;line-height:1.1;font-stretch:112%}
+label{display:block;font-size:14px;font-weight:600;margin:14px 0 6px}
+.photos{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}
+.photos figure{margin:0;flex:none;width:200px;scroll-snap-align:start;position:relative}
+.photos img{width:200px;height:140px;object-fit:cover;border-radius:8px;display:block}
+.photos .x{position:absolute;top:6px;right:6px;min-height:32px;width:32px;border-radius:50%;border:0;background:rgb(0 0 0/.6);color:#fff}
+.stars button{background:none;border:0;font-size:26px;min-width:40px;min-height:44px;color:var(--line)}
+.stars button.on{color:var(--acc)}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:2px 8px;font-size:13px}
+.notes{white-space:pre-wrap}
+.kv{font-size:14px;color:var(--mute)}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}
+.toast{position:fixed;z-index:900;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:10px;display:none;align-items:center;gap:12px}
+.toast.show{display:flex}.toast button{background:none;border:0;color:var(--acc);font-weight:700;min-height:36px}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);max-width:min(520px,92vw);padding:20px}
+dialog::backdrop{background:rgb(0 0 0/.4)}
+dialog textarea{min-height:200px;font:13px/1.4 ui-monospace,monospace}
+.note{font-size:13px;color:var(--mute)}
+@media (max-width:760px){
+ body{overflow:auto}
+ .app{display:flex;flex-direction:column;height:auto}
+ aside{display:contents}
+ header{order:0;background:var(--panel)}
+ main{order:1;height:55vh}
+ .tools,.count,ul.list{order:2;background:var(--panel)}
+ ul.list{overflow:visible}
+ h1{font-size:28px}
+ .sheet{position:fixed;width:100%;border-left:0}
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+ <aside>
+  <header>
+   <h1>Locatie<b>spotter</b></h1>
+   <p class="sub">Spot plekken, pin ze op de kaart en vind ze terug.</p>
+  </header>
+  <div class="tools">
+   <input type="search" id="q" placeholder="Zoek op naam, tag, notitie of adres" aria-label="Zoeken">
+   <div class="chips" id="cats" aria-label="Categorie"></div>
+   <div class="row">
+    <select id="status" aria-label="Status" style="flex:1">
+     <option value="">Alle statussen</option><option>Gespot</option><option>Bezocht</option><option>Afgevallen</option>
+    </select>
+    <select id="sort" aria-label="Sorteren" style="flex:1">
+     <option value="new">Nieuwste eerst</option><option value="name">Naam A–Z</option><option value="rating">Hoogste score</option>
+    </select>
+   </div>
+  </div>
+  <div class="count" id="count"></div>
+  <ul class="list" id="list"></ul>
+ </aside>
+ <main>
+  <div id="map" aria-label="Kaart"></div>
+  <div class="hint">Klik op de kaart om de locatie te plaatsen · Esc annuleert</div>
+  <div class="fab">
+   <button class="btn" id="data">Data</button>
+   <button class="btn" id="me">Mijn plek</button>
+   <button class="btn pri" id="add">+ Locatie</button>
+  </div>
+  <section class="sheet" id="sheet" aria-live="polite"></section>
+ </main>
+</div>
+<div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Ongedaan maken</button></div>
+<dialog id="dlg"></dialog>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script>
+{
+const CATS=[["Film & foto","#ff5a1f"],["Evenement","#1d3fbf"],["Horeca","#c2185b"],["Natuur","#2e7d32"],["Urban","#6d4c41"],["Overig","#757575"]];
+const color=c=>(CATS.find(x=>x[0]===c)||CATS[5])[1];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+
+/* ---------- opslag: IndexedDB, met geheugen als terugval ---------- */
+let db=null;
+const idb=()=>new Promise(res=>{try{const r=indexedDB.open('locatie-spotter',1);r.onupgradeneeded=()=>r.result.createObjectStore('locs',{keyPath:'id'});r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
+const tx=(mode,fn)=>new Promise(res=>{if(!db)return res(null);try{const t=db.transaction('locs',mode);const r=fn(t.objectStore('locs'));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch(e){res(null)}});
+const saveLoc=l=>tx('readwrite',s=>s.put(l));
+const delLoc=id=>tx('readwrite',s=>s.delete(id));
+const allLocs=()=>tx('readonly',s=>s.getAll());
+
+let locs=[],selId=null,adding=false,draft=null,filterCat='',lastDeleted=null,editing=null;
+
+const SAMPLE=[
+ {name:"NDSM-werf, scheepsbouwloods",cat:"Film & foto",lat:52.4011,lng:4.8919,tags:["industrieel","graffiti","groot"],notes:"Enorme hal, goed daglicht via dakramen. Toestemming via de werfbeheerder.",address:"NDSM-Plein, Amsterdam",rating:5,status:"Bezocht"},
+ {name:"Kralingse Plas, oostoever",cat:"Natuur",lat:51.9339,lng:4.5131,tags:["water","zonsopkomst"],notes:"Mooi bij laag licht in de ochtend. Parkeren aan de Plaszoom.",address:"Kralingse Plaslaan, Rotterdam",rating:4,status:"Gespot"},
+ {name:"Strijp-S, Klokgebouw",cat:"Evenement",lat:51.4489,lng:5.4567,tags:["congres","1000+ personen"],notes:"Grote zaal en buitenterrein. Vragen naar beschikbaarheid in het voorjaar.",address:"Klokgebouw 50, Eindhoven",rating:4,status:"Gespot"},
+ {name:"Trappen bij de Dom",cat:"Urban",lat:52.0907,lng:5.1214,tags:["straat","historisch"],notes:"Druk overdag, vroeg in de ochtend rustig.",address:"Domplein, Utrecht",rating:3,status:"Afgevallen"}
+];
+
+/* ---------- kaart ---------- */
+const map=L.map('map',{zoomControl:true}).setView([52.2,5.3],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
+const layer=L.layerGroup().addTo(map);
+let draftMarker=null;
+const icon=(c,sel,cls='')=>L.divIcon({className:'',html:`<div class="pin ${sel?'sel':''} ${cls}" style="background:${c}"></div>`,iconSize:sel?[34,34]:[26,26],iconAnchor:sel?[17,40]:[13,31]});
+
+function visible(){
+ const q=$('#q').value.trim().toLowerCase(),st=$('#status').value,so=$('#sort').value;
+ let r=locs.filter(l=>(!filterCat||l.cat===filterCat)&&(!st||l.status===st)&&(!q||[l.name,l.notes,l.address,l.cat,...(l.tags||[])].join(' ').toLowerCase().includes(q)));
+ r.sort(so==='name'?(a,b)=>a.name.localeCompare(b.name,'nl'):so==='rating'?(a,b)=>(b.rating||0)-(a.rating||0):(a,b)=>b.created-a.created);
+ return r;
+}
+function render(){
+ $('#cats').innerHTML=[["","Alle"],...CATS.map(c=>[c[0],c[0]])].map(([v,t])=>`<button class="chip ${filterCat===v?'on':''}" data-cat="${esc(v)}">${v?`<i style="background:${color(v)}"></i>`:''}${esc(t)}</button>`).join('');
+ const r=visible();
+ $('#count').textContent=`${r.length} van ${locs.length} locaties`;
+ $('#list').innerHTML=r.length?r.map(l=>`<li class="item ${l.id===selId?'sel':''}" data-id="${esc(l.id)}" tabindex="0">
+   <div class="thumb" style="${l.photos&&l.photos[0]?`background-image:url(${l.photos[0]})`:`background:${color(l.cat)}`}">${l.photos&&l.photos[0]?'':esc(l.name[0]||'?')}</div>
+   <div><h3>${esc(l.name)}</h3><div class="meta">${esc(l.cat)} · ${esc(l.status)}${l.rating?' · '+'★'.repeat(l.rating):''}</div><div class="meta">${esc((l.tags||[]).join(', ')||l.address||'')}</div></div></li>`).join('')
+  :`<li class="empty">${locs.length?'Niets gevonden. Pas je zoekopdracht of filters aan.':'Nog geen locaties. Klik op “+ Locatie” en dan op de kaart.'}</li>`;
+ layer.clearLayers();
+ r.forEach(l=>L.marker([l.lat,l.lng],{icon:icon(color(l.cat),l.id===selId),title:l.name,zIndexOffset:l.id===selId?1000:0}).on('click',()=>select(l.id,false)).addTo(layer));
+}
+
+/* ---------- detail en formulier ---------- */
+const sheet=$('#sheet');
+function closeSheet(){sheet.classList.remove('open');sheet.innerHTML='';editing=null;if(draftMarker){map.removeLayer(draftMarker);draftMarker=null}}
+function select(id,fly=true){
+ selId=id;const l=locs.find(x=>x.id===id);if(!l)return;
+ if(fly)map.flyTo([l.lat,l.lng],Math.max(map.getZoom(),14),{duration:.6});
+ render();showDetail(l);
+}
+function showDetail(l){
+ editing=null;if(draftMarker){map.removeLayer(draftMarker);draftMarker=null}
+ sheet.innerHTML=`<button class="btn" data-act="close" style="float:right">Sluiten</button>
+  <h2>${esc(l.name)}</h2>
+  <div class="kv"><span style="color:${color(l.cat)};font-weight:700">●</span> ${esc(l.cat)} · ${esc(l.status)}${l.rating?' · <span style="color:var(--acc)">'+'★'.repeat(l.rating)+'</span>':''}</div>
+  ${l.address?`<p>${esc(l.address)}</p>`:''}
+  <div class="tags">${(l.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+  ${l.photos&&l.photos.length?`<div class="photos">${l.photos.map(p=>`<figure><img src="${p}" alt=""></figure>`).join('')}</div>`:''}
+  ${l.notes?`<p class="notes">${esc(l.notes)}</p>`:''}
+  <p class="kv">${l.lat.toFixed(5)}, ${l.lng.toFixed(5)} · toegevoegd ${new Date(l.created).toLocaleDateString('nl-NL')}</p>
+  <p><a href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}" target="_blank" rel="noopener">Route plannen</a> · <a href="https://www.openstreetmap.org/?mlat=${l.lat}&mlon=${l.lng}#map=17/${l.lat}/${l.lng}" target="_blank" rel="noopener">Open in OpenStreetMap</a></p>
+  <div class="foot"><button class="btn pri" data-act="edit">Bewerken</button><button class="btn bad" data-act="del">Verwijderen</button></div>`;
+ sheet.classList.add('open');sheet.scrollTop=0;
+}
+function showForm(l){
+ editing=JSON.parse(JSON.stringify(l));
+ sheet.innerHTML=`<form id="f">
+  <h2>${locs.some(x=>x.id===l.id)?'Locatie bewerken':'Nieuwe locatie'}</h2>
+  <p class="note">Sleep de zwarte speld om de plek te verschuiven.</p>
+  <label for="fn">Naam</label><input type="text" id="fn" required value="${esc(l.name)}" placeholder="Bijv. Oude watertoren">
+  <label for="fc">Categorie</label><select id="fc">${CATS.map(c=>`<option ${c[0]===l.cat?'selected':''}>${esc(c[0])}</option>`).join('')}</select>
+  <label for="fs">Status</label><select id="fs">${['Gespot','Bezocht','Afgevallen'].map(s=>`<option ${s===l.status?'selected':''}>${s}</option>`).join('')}</select>
+  <label>Score</label><div class="stars" id="stars"></div>
+  <label for="fa">Adres</label><input type="text" id="fa" value="${esc(l.address)}" placeholder="Straat, plaats">
+  <label for="ft">Tags <span class="note">(komma-gescheiden)</span></label><input type="text" id="ft" value="${esc((l.tags||[]).join(', '))}" placeholder="daglicht, parkeren, stil">
+  <label for="fo">Notities</label><textarea id="fo" placeholder="Licht, toegang, contactpersoon, bijzonderheden">${esc(l.notes)}</textarea>
+  <label for="fp">Foto's</label><input type="file" id="fp" accept="image/*" multiple>
+  <div class="photos" id="ph"></div>
+  <div class="foot"><button class="btn pri" type="submit">Opslaan</button><button class="btn" type="button" data-act="cancel">Annuleren</button></div></form>`;
+ sheet.classList.add('open');sheet.scrollTop=0;
+ drawStars();drawPhotos();
+ if(draftMarker)map.removeLayer(draftMarker);
+ draftMarker=L.marker([l.lat,l.lng],{draggable:true,icon:icon('#000',true,'draft'),zIndexOffset:2000}).addTo(map)
+  .on('dragend',e=>{const p=e.target.getLatLng();editing.lat=p.lat;editing.lng=p.lng});
+ $('#fn').focus();
+}
+function drawStars(){$('#stars').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-star="${n}" class="${n<=(editing.rating||0)?'on':''}" aria-label="${n} sterren">★</button>`).join('')}
+function drawPhotos(){$('#ph').innerHTML=(editing.photos||[]).map((p,i)=>`<figure><img src="${p}" alt=""><button type="button" class="x" data-rmph="${i}" aria-label="Foto verwijderen">×</button></figure>`).join('')}
+const shrink=file=>new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1280/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res(null);img.src=u});
+
+function startAdd(latlng){
+ adding=false;$('#app').classList.remove('adding');$('#add').classList.remove('on');
+ selId=null;render();
+ showForm({id:uid(),name:'',cat:filterCat||CATS[0][0],status:'Gespot',rating:0,address:'',tags:[],notes:'',photos:[],lat:latlng.lat,lng:latlng.lng,created:Date.now()});
+}
+function toast(msg,undo){$('#tmsg').textContent=msg;$('#tundo').style.display=undo?'':'none';$('#toast').classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>$('#toast').classList.remove('show'),6000)}
+
+/* ---------- import / export ---------- */
+function dataDialog(){
+ const d=$('#dlg');
+ d.innerHTML=`<h2 style="margin-top:0">Data</h2>
+  <p class="note">Je locaties staan alleen in deze browser. Maak af en toe een back-up, of zet ze over naar een ander apparaat.</p>
+  <div class="row"><button class="btn pri" data-d="dl">Download back-up</button><button class="btn" data-d="copy">Kopieer als JSON</button></div>
+  <label for="imp">Importeer back-up (.json)</label><input type="file" id="imp" accept="application/json,.json">
+  <label for="paste">Of plak JSON</label><textarea id="paste"></textarea>
+  <div class="foot"><button class="btn" data-d="paste">Plak importeren</button><button class="btn" data-d="close">Sluiten</button></div><p class="note" id="dmsg"></p>`;
+ d.showModal();
+}
+async function importJSON(txt){
+ let arr;try{arr=JSON.parse(txt)}catch(e){return 'Dat is geen geldige JSON.'}
+ if(!Array.isArray(arr))arr=arr.locations||[];
+ let n=0;for(const x of arr){if(typeof x.lat!=='number'||typeof x.lng!=='number'||!x.name)continue;
+  const l={id:String(x.id||uid()),name:String(x.name),cat:CATS.some(c=>c[0]===x.cat)?x.cat:'Overig',status:['Gespot','Bezocht','Afgevallen'].includes(x.status)?x.status:'Gespot',rating:Math.max(0,Math.min(5,+x.rating||0)),address:String(x.address||''),tags:Array.isArray(x.tags)?x.tags.map(String):[],notes:String(x.notes||''),photos:Array.isArray(x.photos)?x.photos.filter(p=>typeof p==='string'&&p.startsWith('data:image/')):[],lat:x.lat,lng:x.lng,created:+x.created||Date.now()};
+  const i=locs.findIndex(y=>y.id===l.id);if(i>=0)locs[i]=l;else locs.push(l);await saveLoc(l);n++}
+ render();return `${n} locaties geïmporteerd.`;
+}
+
+/* ---------- events ---------- */
+$('#q').addEventListener('input',render);$('#status').addEventListener('change',render);$('#sort').addEventListener('change',render);
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;filterCat=b.dataset.cat;render()});
+$('#list').addEventListener('click',e=>{const li=e.target.closest('[data-id]');if(li)select(li.dataset.id)});
+$('#list').addEventListener('keydown',e=>{const li=e.target.closest('[data-id]');if(li&&(e.key==='Enter'||e.key===' ')){e.preventDefault();select(li.dataset.id)}});
+$('#add').addEventListener('click',()=>{adding=!adding;$('#app').classList.toggle('adding',adding);$('#add').classList.toggle('on',adding);if(adding)closeSheet()});
+map.on('click',e=>{if(adding)startAdd(e.latlng)});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(adding){adding=false;$('#app').classList.remove('adding');$('#add').classList.remove('on')}else if(sheet.classList.contains('open')&&!$('#dlg').open){closeSheet();selId=null;render()}});
+$('#me').addEventListener('click',()=>{
+ if(!navigator.geolocation)return toast('Je locatie is hier niet beschikbaar.');
+ try{navigator.geolocation.getCurrentPosition(p=>{const ll=L.latLng(p.coords.latitude,p.coords.longitude);map.flyTo(ll,16);startAdd(ll)},()=>toast('Kon je locatie niet ophalen. Klik op de kaart om een plek te kiezen.'),{enableHighAccuracy:true,timeout:10000})}catch(e){toast('Je locatie is hier niet beschikbaar.')}
+});
+$('#data').addEventListener('click',dataDialog);
+sheet.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-act]')?.dataset.act;
+ const st=e.target.closest('[data-star]');if(st){const n=+st.dataset.star;editing.rating=editing.rating===n?0:n;drawStars();return}
+ const rp=e.target.closest('[data-rmph]');if(rp){editing.photos.splice(+rp.dataset.rmph,1);drawPhotos();return}
+ if(a==='close'){closeSheet();selId=null;render()}
+ if(a==='cancel'){const l=locs.find(x=>x.id===editing.id);closeSheet();if(l)showDetail(l)}
+ if(a==='edit'){const l=locs.find(x=>x.id===selId);if(l)showForm(l)}
+ if(a==='del'){const l=locs.find(x=>x.id===selId);if(!l)return;locs=locs.filter(x=>x!==l);await delLoc(l.id);lastDeleted=l;closeSheet();selId=null;render();toast(`“${l.name}” verwijderd.`,true)}
+});
+sheet.addEventListener('change',async e=>{
+ if(e.target.id!=='fp')return;
+ for(const f of e.target.files){const p=await shrink(f);if(p)editing.photos.push(p)}
+ e.target.value='';drawPhotos();
+});
+sheet.addEventListener('submit',async e=>{
+ e.preventDefault();
+ Object.assign(editing,{name:$('#fn').value.trim(),cat:$('#fc').value,status:$('#fs').value,address:$('#fa').value.trim(),notes:$('#fo').value.trim(),tags:$('#ft').value.split(',').map(t=>t.trim()).filter(Boolean)});
+ if(!editing.name)return $('#fn').focus();
+ const i=locs.findIndex(x=>x.id===editing.id);if(i>=0)locs[i]=editing;else locs.push(editing);
+ await saveLoc(editing);const id=editing.id;closeSheet();select(id,false);toast('Opgeslagen.');
+});
+$('#tundo').addEventListener('click',async()=>{if(!lastDeleted)return;locs.push(lastDeleted);await saveLoc(lastDeleted);const id=lastDeleted.id;lastDeleted=null;$('#toast').classList.remove('show');select(id)});
+$('#dlg').addEventListener('click',async e=>{
+ const d=e.target.closest('[data-d]')?.dataset.d;const json=JSON.stringify(locs,null,1);const msg=t=>$('#dmsg').textContent=t;
+ if(d==='close')$('#dlg').close();
+ if(d==='dl'){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=`locaties-${new Date().toLocaleDateString('sv')}.json`;a.click();msg('Download gestart. Werkt dat hier niet, gebruik dan Kopieer.')}catch(err){msg('Downloaden kan hier niet. Gebruik Kopieer.')}}
+ if(d==='copy'){try{await navigator.clipboard.writeText(json);msg('Gekopieerd naar het klembord.')}catch(err){$('#paste').value=json;$('#paste').select();msg('Kopiëren mocht niet; de JSON staat in het tekstvak hierboven.')}}
+ if(d==='paste')msg(await importJSON($('#paste').value));
+});
+$('#dlg').addEventListener('change',async e=>{if(e.target.id==='imp'&&e.target.files[0])$('#dmsg').textContent=await importJSON(await e.target.files[0].text())});
+
+/* ---------- start ---------- */
+(async()=>{
+ db=await idb();
+ locs=(await allLocs())||[];
+ let seeded=false;try{seeded=localStorage.getItem('ls-seeded')==='1'}catch(e){}
+ if(!locs.length&&!seeded){
+  const t=Date.now();locs=SAMPLE.map((s,i)=>({id:uid(),photos:[],created:t-i*86400000,...s,notes:s.notes+'\n(Voorbeeldlocatie, mag je verwijderen.)'}));
+  for(const l of locs)await saveLoc(l);try{localStorage.setItem('ls-seeded','1')}catch(e){}
+ }
+ render();
+ if(locs.length)map.fitBounds(L.latLngBounds(locs.map(l=>[l.lat,l.lng])),{padding:[40,40],maxZoom:13});
+})();
+new ResizeObserver(()=>map.invalidateSize()).observe($('#map'));
+}
+</script>
+</body>
+</html>
