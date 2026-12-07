@@ -225,7 +225,7 @@ input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0
  <nav class="nav"><a href="#zoeken" id="n-zoeken">Zoeken</a><a href="#aanbieden" id="n-beheer" class="cta">Voeg je locatie toe</a></nav>
 </div></header>
 <div id="view"><p class="wrap" style="padding-block:120px 40px">Locaties laden…</p></div>
-<footer><div class="wrap"><div><a class="logo" href="#zoeken" id="flogo"><b>locaties<span>.ai</span></b></a><span class="tl">De plek waar het samenkomt.</span></div>
+<footer><div class="wrap"><div><a class="logo" href="#zoeken" id="flogo"><b>locaties<span>.ai</span></b></a><span class="tl">Ruimte voor jouw plannen.</span></div>
  <nav aria-label="Voettekst"><a href="#zoeken">Zoek een plek</a><a href="#alle">Alle locaties</a><a href="#reviews">Reviews</a><a href="#aanbieden">Voeg je locatie toe</a></nav>
  <div style="font-size:13px">Demo · voorbeeldlocaties en voorbeeldreviews zijn verzonnen.</div></div></footer>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Ongedaan maken</button></div>
@@ -494,7 +494,7 @@ function viewSearch(){
  <section class="promise"><div class="wrap"><div><h3>Vergaderen</h3><p>Helder, professioneel, eenvoudig boeken.</p></div><div><h3>Events</h3><p>Gastvrij, flexibel, ruimte voor groepen.</p></div><div><h3>Pop-ups</h3><p>Creatief, tijdelijk en zichtbaar.</p></div></div></section>
  <section class="band matches" id="matches" hidden></section>
  <section class="band" id="uitgelicht"><div class="wrap">
-  <div class="mhead"><h2>Uitgelichte <span class="lora">locaties</span></h2><a href="#alle" class="btn">Alle locaties</a></div>
+  <div class="mhead"><h2>Plekken die je <span class="lora">bijblijven</span></h2><a href="#alle" class="btn">Alle locaties</a></div>
   <div class="bento">${fv.map(v=>`<a class="feat" href="#l-${esc(v.id)}" style="background-image:url('${cover(v)}')"><span class="pr">${v.price?eur(v.price)+' '+esc(v.priceUnit):'Geen zaalhuur'}</span><div class="t"><h3>${esc(v.name)}</h3><div class="m">${esc(v.city)} · tot ${maxCap(v)} personen · ${v.suits.slice(0,3).map(esc).join(', ')}</div></div></a>`).join('')}</div>
  </div></section>
  <section class="band" id="alle" style="padding-top:0"><div class="wrap">
