@@ -1,21 +1,28 @@
-# Locatie spotter
+# locaties.ai
 
-Een kaart-app om locaties te spotten, te verzamelen en terug te vinden: film- en fotolocaties, eventplekken, horeca, natuur of wat je maar wilt bijhouden.
+Een platform om eventlocaties te vinden en aan te vragen: voor congressen, meetings, events, feesten, verjaardagen en pop-up shops. Geïnspireerd op de functies van bestaande locatiesites, maar met een duidelijkere zoekervaring.
 
 ## Wat het doet
 
-- **Pin een plek op de kaart**: klik op "+ Locatie" en dan op de kaart, of gebruik "Mijn plek" voor je huidige GPS-positie. De speld is daarna nog te verslepen.
-- **Leg vast wat je ziet**: naam, categorie, status (Gespot / Bezocht / Afgevallen), score (1 tot 5 sterren), adres, tags, notities en foto's. Foto's worden verkleind tot max. 1280 px.
-- **Zoek en filter** op tekst (naam, tags, notities, adres), categorie en status; sorteer op datum, naam of score.
-- **Navigeer** met "Route plannen" (Google Maps) of open de plek in OpenStreetMap.
-- **Back-up en overzetten** via "Data": download of kopieer al je locaties als JSON, en importeer ze weer op een ander apparaat.
-- Verwijderen is ongedaan te maken.
+**Voor bezoekers**
+- Zoeken met drie vragen: wat organiseer je, waar, en met hoeveel personen
+- Snelknoppen per soort bijeenkomst, filters op type locatie, faciliteiten en maximale huurprijs
+- Resultaten als kaartjes of op een kaart, sorteren op beoordeling, capaciteit, prijs of naam
+- Locatiepagina met capaciteit per opstelling (theater, cabaret, carré, receptie, diner), prijs, faciliteiten, beschikbaarheid, ligging en route
+- Aanvraagformulier per locatie (datum, personen, soort bijeenkomst, contactgegevens, wensen)
 
-Alle data staat lokaal in de browser (IndexedDB). Er is geen server of account nodig.
+**Beheer**
+- Locaties toevoegen, bewerken en verwijderen (met ongedaan maken), inclusief foto's en een speld op de kaart
+- Aanvragen bekijken en een status geven (Nieuw, In behandeling, Geboekt, Afgewezen)
+- Back-up maken en importeren als JSON
+
+## Let op: demoversie
+
+Alle data staat lokaal in de browser (IndexedDB). Aanvragen worden nog niet gemaild en locaties worden niet gedeeld tussen bezoekers. Voor een echte site is een backend nodig (bijvoorbeeld Supabase) plus inloggen voor beheer en e-mail bij een nieuwe aanvraag.
+
+De meegeleverde voorbeeldlocaties zijn verzonnen.
 
 ## Draaien
-
-Het is één statisch bestand. Open `index.html` via een webserver, bijvoorbeeld:
 
 ```sh
 python3 -m http.server 8000
@@ -24,16 +31,9 @@ python3 -m http.server 8000
 
 ## Publiceren met GitHub Pages
 
-De workflow in `.github/workflows/pages.yml` publiceert de app bij elke push naar `main`. Zet het één keer aan via **Settings → Pages → Source: GitHub Actions**.
+De workflow in `.github/workflows/pages.yml` publiceert de site bij elke push naar `main`. Zet het één keer aan via **Settings → Pages → Source: GitHub Actions**.
 
 ## Techniek
 
 - [Leaflet](https://leafletjs.com/) 1.9.4 met OpenStreetMap-kaarttegels
-- Vanilla HTML, CSS en JavaScript, geen build-stap
-
-## Ideeën voor later
-
-- Gedeelde database (bijv. Supabase) zodat een team samen locaties verzamelt
-- Adres zoeken (geocoding) en adres automatisch invullen bij een speld
-- Locaties delen via een link
-- Clustering van spelden bij veel locaties
+- Vanilla HTML, CSS en JavaScript in één bestand, geen build-stap
