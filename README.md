@@ -5,8 +5,10 @@ Een platform om eventlocaties te vinden en aan te vragen: voor congressen, meeti
 ## Wat het doet
 
 **Voor bezoekers**
-- Zoeken met drie vragen: wat organiseer je, waar, en met hoeveel personen
-- Snelknoppen per soort bijeenkomst, filters op type locatie, faciliteiten en maximale huurprijs
+- AI-zoekbalk: beschrijf je event in één zin en krijg de best passende locaties met matchscore en uitleg. In de Claude-preview matcht Claude; daarbuiten werkt een ingebouwde slimme matcher die soort event, plaats (met afstand), aantal gasten, budget en wensen uit de zin haalt
+- Of vul zelf in: soort event, locatie, gasten en budget
+- Uitgelichte locaties op de startpagina (in te stellen via Beheer)
+- Alle locaties met snelknoppen per soort bijeenkomst en filters op type locatie en faciliteiten
 - Resultaten als kaartjes of op een kaart, sorteren op beoordeling, capaciteit, prijs of naam
 - Locatiepagina met capaciteit per opstelling (theater, cabaret, carré, receptie, diner), prijs, faciliteiten, beschikbaarheid, ligging en route
 - Aanvraagformulier per locatie (datum, personen, soort bijeenkomst, contactgegevens, wensen)
@@ -18,7 +20,7 @@ Een platform om eventlocaties te vinden en aan te vragen: voor congressen, meeti
 
 ## Let op: demoversie
 
-Alle data staat lokaal in de browser (IndexedDB). Aanvragen worden nog niet gemaild en locaties worden niet gedeeld tussen bezoekers. Voor een echte site is een backend nodig (bijvoorbeeld Supabase) plus inloggen voor beheer en e-mail bij een nieuwe aanvraag.
+Alle data staat lokaal in de browser (IndexedDB). Aanvragen worden nog niet gemaild en locaties worden niet gedeeld tussen bezoekers. Zonder foto tekent de site per type locatie een eigen avondscène. Voor een echte site is een backend nodig (bijvoorbeeld Supabase) plus inloggen voor beheer, e-mail bij een nieuwe aanvraag en een AI-koppeling (bijvoorbeeld de Claude API) voor de zoekbalk.
 
 De meegeleverde voorbeeldlocaties zijn verzonnen.
 
