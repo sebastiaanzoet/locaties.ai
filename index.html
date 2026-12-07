@@ -45,8 +45,8 @@ h3{font-size:18px;font-weight:700}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero p.lead{font-size:clamp(17px,1.5vw,19px);max-width:46ch;margin:16px 0 26px;color:var(--mute)}
 .photo{display:block;text-decoration:none;position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1/1;max-height:520px;transition:transform .2s;background:var(--panel) center/cover;box-shadow:0 30px 60px -30px rgb(35 74 61/.45)}
-.photo figcaption{position:absolute;left:16px;right:16px;bottom:16px;background:rgb(247 243 233/.94);color:#234A3D;border-radius:18px;padding:14px 18px;display:flex;gap:12px;align-items:center}
-.photo:hover{transform:translateY(-3px)}.photo figcaption b{font:400 20px/1.2 Lora,Georgia,serif;display:block}.photo figcaption small{font:600 13px Inter,sans-serif;color:#a9553a}
+.photo figcaption{position:absolute;left:16px;right:16px;bottom:16px;background:rgb(247 243 233/.95);color:#234A3D;border-radius:20px;padding:14px 16px 10px}.pop{display:grid;margin-top:6px}.pop button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border:0;border-top:1px solid #e3ddcf;background:none;color:#234A3D;font-weight:600;font-size:15px;text-align:left;padding:4px 2px}.pop button:hover{color:#a9553a}.pop button span{font-size:13px;font-weight:700;color:#a9553a;white-space:nowrap}.photo figcaption .hd{display:flex;gap:10px;align-items:center}
+.photo figcaption b{font:400 19px/1.2 Lora,Georgia,serif;display:block}.photo figcaption small{font:600 13px Inter,sans-serif;color:#a9553a}
 .photo figcaption svg{width:26px;height:32px;flex:none}
 .ai{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:10px;box-shadow:0 20px 50px -28px rgb(35 74 61/.5)}
 .ai form{display:flex;gap:8px;align-items:center;padding:4px 4px 4px 14px}
@@ -105,14 +105,14 @@ textarea{min-height:96px;resize:vertical}
 .dot{width:10px;height:10px;border-radius:50%;background:var(--klei);animation:pulse 1s ease-in-out infinite alternate}
 @keyframes pulse{to{opacity:.25;transform:scale(.7)}}
 /* uitgelicht */
-.bento{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:270px 270px;gap:16px}
+.bento{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:360px;gap:16px}
 .feat{position:relative;border-radius:24px;overflow:hidden;background:var(--grid) center/cover;color:#fff;text-decoration:none;display:flex;align-items:flex-end;isolation:isolate;transition:transform .2s}
 .feat:hover{transform:translateY(-3px)}
-.feat:first-child{grid-row:span 2}
+
 .feat::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 35%,rgb(35 74 61/.55) 60%,rgb(35 74 61/.92));z-index:-1}
 .feat .t{padding:18px 20px}
 .feat h3{font-size:22px;color:#fff}
-.feat:first-child h3{font-size:clamp(26px,3vw,34px)}
+
 .feat .m{font-size:14px;color:#f1efe6}
 .feat .pr{position:absolute;right:14px;top:14px;background:var(--krijt);color:var(--bos);font-weight:700;font-size:13px;padding:5px 12px;border-radius:99px;white-space:nowrap}
 /* alle */
@@ -128,7 +128,7 @@ textarea{min-height:96px;resize:vertical}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--card)}
 .seg button{min-height:40px;padding:0 16px;border:0;background:none;font-weight:600}
 .seg button.on{background:var(--salie);color:#234A3D}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:22px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
 .card{border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column;background:var(--card);box-shadow:0 1px 0 var(--line);transition:transform .15s,box-shadow .15s}
 .card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px rgb(35 74 61/.5)}
 @media (prefers-reduced-motion:reduce){.card,.feat{transition:none}.card:hover,.feat:hover{transform:none}.skel,.dot{animation:none}}
@@ -183,13 +183,13 @@ footer .wrap{display:flex;gap:16px 32px;justify-content:space-between;align-item
 footer .logo{color:var(--krijt)}footer .logo span{color:#e39a7e}
 footer q{display:block;font:400 clamp(22px,2.4vw,30px)/1.25 Lora,Georgia,serif;color:var(--krijt);margin:18px 0 0;max-width:24ch}
 .scroll{overflow-x:auto}
-@media (max-width:980px){.bento{grid-template-columns:1fr 1fr;grid-template-rows:300px 220px 220px}.feat:first-child{grid-row:auto;grid-column:span 2}.fields{grid-template-columns:1fr 1fr}.fields>div{border:0}.fields .btn{grid-column:span 2}.hero .wrap{grid-template-columns:1fr}.photo{aspect-ratio:16/10}}
+@media (max-width:980px){.bento{grid-template-columns:1fr 1fr;grid-auto-rows:280px}.cards{grid-template-columns:repeat(3,minmax(0,1fr))}.fields{grid-template-columns:1fr 1fr}.fields>div{border:0}.fields .btn{grid-column:span 2}.hero .wrap{grid-template-columns:1fr}.photo{aspect-ratio:16/10}}
 @media (max-width:900px){.det{grid-template-columns:1fr}.ask{position:static}.best{grid-template-columns:1fr}.best .img{min-height:220px}}
 @media (max-width:760px){
  .res{grid-template-columns:1fr;gap:12px}.filters{display:none}.filters.open{display:block}
  .form{grid-template-columns:1fr}.kfig b{font-size:24px}.fac{columns:1}
  .ai form{flex-wrap:wrap;padding:6px}.ai form .btn{width:100%}.ai svg.spark{display:none}.ai input{min-height:48px;padding:0 8px}
- .bento{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:240px}.feat:first-child{grid-column:auto}
+ .bento{grid-template-columns:1fr 1fr;grid-auto-rows:220px}.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card .body{padding:12px}.facts{gap:10px}
  .promise .wrap{grid-template-columns:1fr;gap:16px}.banner{margin:12px 12px 0;border-radius:20px}
 }
 .fbar{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:end;background:var(--card);border-radius:22px;padding:14px 18px;margin-bottom:12px}
@@ -197,23 +197,26 @@ footer q{display:block;font:400 clamp(22px,2.4vw,30px)/1.25 Lora,Georgia,serif;c
 .fbar .bud{flex:2 1 240px}.bud output{font-weight:700;color:var(--ink);white-space:nowrap}
 input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0}
 .morebtn{min-height:44px}.morebtn[aria-expanded=true]{background:var(--salie);color:#234A3D;border-color:var(--salie)}
+.vibes{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:12px}.vg>span{font-size:13px;font-weight:700;color:var(--mute);margin-right:4px}.vibes .chip{min-height:38px;font-size:14px}.chip.soft.on{background:var(--salie);color:#234A3D;border-color:var(--salie)}.vg{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .moref{display:grid;grid-template-columns:1fr 2fr;gap:8px 28px;background:var(--card);border-radius:22px;padding:16px 20px;margin-bottom:12px}
 .moref h3{font-size:15px;margin:4px 0 6px}
 .active{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .active button{min-height:34px;border:0;background:var(--salie);color:#234A3D;border-radius:99px;padding:0 12px;font-size:14px;font-weight:600}
 .active button::after{content:" ×"}
-.revs{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
-.rev{background:var(--card);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit}
+.revs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}@media (max-width:900px){.revs{grid-template-columns:1fr 1fr}}@media (max-width:600px){.revs{grid-template-columns:1fr}}
+.rev{background:var(--card);border-radius:22px;overflow:hidden;display:flex;flex-direction:column;text-decoration:none;color:inherit}.rev .rp{aspect-ratio:16/9;background:var(--grid) center/cover;position:relative}.rev .rb{padding:18px 20px 20px;display:flex;flex-direction:column;gap:10px;flex:1}.av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px Manrope,sans-serif;color:#F7F3E9;flex:none;background:center/cover}.rev .who{display:flex;gap:10px;align-items:center}.rev .rp .av{position:absolute;left:16px;bottom:-20px;width:48px;height:48px;border:3px solid var(--card)}.rev .rp+.rb{padding-top:28px}
 .rev q{font:400 19px/1.45 Lora,Georgia,serif;color:var(--ink);quotes:"“" "”"}
-.rev .who{font-size:14px;color:var(--mute);margin-top:auto}.rev .who b{color:var(--ink)}
+.rev .who{font-size:14px;color:var(--mute);margin-top:auto;flex-wrap:wrap}.rev .who b{color:var(--ink)}
 .stars{color:var(--klei);letter-spacing:2px;white-space:nowrap}
 .tag{font-size:12px;font-weight:600;background:var(--salie);color:#234A3D;border-radius:99px;padding:2px 9px;white-space:nowrap}
 .offer{background:var(--bos);color:var(--krijt);border-radius:28px;padding:clamp(24px,4vw,44px);display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;margin-top:28px}
 .offer h2{color:var(--krijt)}.offer p{margin:8px 0 0;color:#cfdcd2;max-width:50ch}
-.rlist{display:grid;gap:14px;margin-top:8px}.rlist .rev{background:var(--panel)}
+.rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}.rlist .rev{background:var(--panel)}
 .rform{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-top:14px}
 .avg{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.avg b{font:700 34px Manrope,sans-serif}
-@media (max-width:760px){.moref{grid-template-columns:1fr}footer .tl{display:block;margin:6px 0 0}}
+@media (max-width:760px){#n-zoeken{display:none}.nav a{white-space:nowrap}.moref{grid-template-columns:1fr}footer .tl{display:block;margin:6px 0 0}}
+@media (max-width:760px){.photo{aspect-ratio:auto;max-height:none;padding-top:170px}.photo figcaption{position:relative;left:auto;right:auto;bottom:auto;margin:0 12px 12px}}
+@media (max-width:420px){.nav .cta{font-size:14px;padding:8px 12px}}
 </style>
 </head>
 <body>
@@ -232,6 +235,8 @@ input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0
 const EVENTS=[["Congres","#234A3D"],["Meeting","#5f8a78"],["Event","#C76C4D"],["Feest","#a8483a"],["Verjaardag","#d4a24c"],["Pop-up shop","#7d6b9a"]];
 const TYPES=["Industrieel","Villa of landgoed","Pakhuis","Kantoor","Restaurant of café","Buitenlocatie","Studio","Bijzonder"];
 const FAC=["Catering","Beamer en scherm","Geluid","Podium","Wifi","Parkeren","Goed met OV","Rolstoeltoegankelijk","Buitenruimte","Daglicht","Eigen bar","Garderobe"];
+const VIBES=[["Rauw & industrieel",["Industrieel","Pakhuis","Studio"]],["Groen & buiten",["Villa of landgoed","Buitenlocatie"]],["Strak & modern",["Kantoor","Bijzonder"]],["Gezellig",["Restaurant of café"]]];
+const KEYFAC=["Catering","Buitenruimte","Parkeren","Goed met OV","Rolstoeltoegankelijk"];
 const SETUPS=[["theater","Theater"],["cabaret","Cabaret"],["carre","Carré"],["receptie","Receptie"],["diner","Diner"]];
 const CITY={amsterdam:[52.372,4.895],rotterdam:[51.922,4.479],utrecht:[52.091,5.122],"den haag":[52.078,4.288],eindhoven:[51.441,5.478],arnhem:[51.985,5.899],nijmegen:[51.842,5.853],haarlem:[52.387,4.646],leiden:[52.160,4.497],delft:[52.012,4.357],zeist:[52.089,5.233],oosterbeek:[51.986,5.846],amersfoort:[52.156,5.388],almere:[52.350,5.264],groningen:[53.219,6.566],zwolle:[52.517,6.083],breda:[51.589,4.776],tilburg:[51.560,5.091],"den bosch":[51.698,5.304],maastricht:[50.851,5.691],hilversum:[52.223,5.176],"noord-holland":[52.5,4.85],"zuid-holland":[52.0,4.5],gelderland:[52.05,5.85],"noord-brabant":[51.55,5.2],randstad:[52.15,4.7]};
 const evColor=e=>(EVENTS.find(x=>x[0]===e)||["","#757575"])[1];
@@ -340,7 +345,7 @@ const SAMPLE=[
 ];
 
 let venues=[],requests=[],reviews=[],lastDel=null,sample=null,aiCtl=null,MAXB=3000;
-const S={q:'',crit:null,match:null,loading:false,ev:'',where:'',guests:'',budget:null,more:false,types:[],fac:[],sort:'best',mode:'list',adm:'new',editing:null};
+const S={q:'',crit:null,match:null,loading:false,ev:'',where:'',guests:'',budget:null,vibe:'',types:[],fac:[],sort:'best',mode:'list',adm:'new',editing:null};
 const SAMPLE_REV=[["v1","Marloes","Congres",5,"Ruim 400 gasten en toch voelde het niet als een loods. De cateraar dacht mee en het daglicht in de hal is echt bijzonder."],
  ["v5","Sanne","Verjaardag",5,"Mijn veertigste met 90 vrienden. Lange tafels, vuurkorven en muziek tot één uur. Iedereen vraagt nog waar het was."],
  ["v3","Aylin","Pop-up shop",5,"Twee weken pop-up met onze sneakers. De etalage trekt echt mensen naar binnen, en het was snel geregeld."],
@@ -455,16 +460,16 @@ function card(v,m){
 }
 
 /* ---------- startpagina ---------- */
-const EXAMPLES=["Bedrijfsfeest voor 120 collega's in Amsterdam, budget €3.000","Heidag met 25 mensen in het groen bij Utrecht","Pop-up shop van een week in Rotterdam","Verjaardag met diner voor 60 vrienden"];
+const EXAMPLES=["Pop-up shop in de Randstad","Heidag met 25 mensen in het groen bij Utrecht","Bedrijfsfeest voor 120 collega's in Amsterdam","Verjaardag met diner voor 60 vrienden"];
 let rmap=null;
 function viewSearch(){
- const feat=venues.filter(v=>v.featured).slice(0,5),fv=feat.length>=3?feat:[...venues].sort((a,b)=>(b.rating||0)-(a.rating||0)).slice(0,5);
+ const feat=venues.filter(v=>v.featured),fv=[...feat,...[...venues].filter(v=>!v.featured).sort((a,b)=>stars(b).avg-stars(a).avg)].slice(0,4);
  $('#view').innerHTML=`<section class="hero"><div class="wrap"><div>
   <p class="kicker">Vergaderen, vieren of tijdelijk ondernemen</p>
   <h1>Wat wil je organiseren?</h1>
   <p class="lead">Beschrijf het in één zin. Wij laten zien welke ruimtes passen bij jouw groep, moment en plan.</p>
   <div class="ai"><form id="aif">${SPARK}<input id="aiq" type="text" autocomplete="off" aria-label="Beschrijf wat je wilt organiseren" placeholder="Bijv. een kerstborrel voor 80 collega's in Utrecht rond € 2.000" value="${esc(S.q)}"><button class="btn pri big" type="submit">Vind mijn plek →</button></form>
-   <div class="ex"><span>Probeer:</span>${EXAMPLES.map(e=>`<button type="button" data-ex="${esc(e)}">${esc(e)}</button>`).join('')}</div></div>
+</div>
   <details class="manual"><summary>Of vul zelf in: locatie, gasten en budget</summary>
    <form class="fields" id="mf">
     <div><label for="m-ev">Soort bijeenkomst</label><select id="m-ev"><option value="">Alles</option>${EVENTS.map(e=>`<option>${e[0]}</option>`).join('')}</select></div>
@@ -473,7 +478,8 @@ function viewSearch(){
     <div><label for="m-b">Budget (€)</label><input id="m-b" type="number" min="0" step="100" inputmode="numeric" placeholder="2000"></div>
     <button class="btn pri big" type="submit">Bekijk locaties →</button>
    </form></details></div>
-  <a class="photo" href="#uitgelicht" style="background-image:url('kas.webp')" aria-label="Lichte glazen kas met een lange houten tafel en planten. Bekijk uitgelichte plekken"><figure style="margin:0"><figcaption>${LOGO()}<span><b>De plek waar het samenkomt.</b><small>Bekijk uitgelichte plekken →</small></span></figcaption></figure></a>
+  <div class="photo" style="background-image:url('kas.webp')" role="group" aria-label="Populaire zoekopdrachten"><figure style="margin:0"><figcaption><div class="hd">${LOGO()}<b>Populair om te organiseren</b></div>
+   <div class="pop">${EXAMPLES.map(e=>{const n=score(parse(e)).length;return `<button type="button" data-ex="${esc(e)}">${esc(e)}<span>${n} ${n===1?'plek':'plekken'} →</span></button>`}).join('')}</div></figcaption></figure></div>
  </div></section>
  <section class="promise"><div class="wrap"><div><h3>Vergaderen</h3><p>Helder, professioneel, eenvoudig boeken.</p></div><div><h3>Events</h3><p>Gastvrij, flexibel, ruimte voor groepen.</p></div><div><h3>Pop-ups</h3><p>Creatief, tijdelijk en zichtbaar.</p></div></div></section>
  <section class="band matches" id="matches" hidden></section>
@@ -488,12 +494,9 @@ function viewSearch(){
    <div><label class="f" for="f-where">Waar</label><select id="f-where"><option value="">Overal</option><option value="randstad">Randstad</option>${[...new Set(venues.map(v=>v.city))].sort().map(c=>`<option value="${esc(c.toLowerCase())}">${esc(c)}</option>`).join('')}</select></div>
    <div><label class="f" for="f-g">Gasten</label><input type="number" id="f-g" min="1" inputmode="numeric" placeholder="Aantal" value="${esc(S.guests)}"></div>
    <div class="bud"><label class="f" for="f-b">Budget <output id="f-bo"></output></label><input type="range" id="f-b" min="250" max="${MAXB}" step="250" value="${S.budget||MAXB}"></div>
-   <button class="btn morebtn" id="more" type="button" aria-expanded="${S.more}" aria-controls="moref">Meer filters</button>
   </div>
-  <div class="moref" id="moref" ${S.more?'':'hidden'}>
-   <div><h3>Type locatie</h3>${TYPES.map(t=>`<label class="check"><input type="checkbox" data-type="${esc(t)}" ${S.types.includes(t)?'checked':''}>${esc(t)}</label>`).join('')}</div>
-   <div><h3>Faciliteiten</h3><div class="boxes">${FAC.map(f=>`<label class="check"><input type="checkbox" data-fac="${esc(f)}" ${S.fac.includes(f)?'checked':''}>${esc(f)}</label>`).join('')}</div></div>
-  </div>
+  <div class="vibes"><div class="vg"><span>Sfeer</span>${VIBES.map(([n])=>`<button class="chip soft" type="button" data-vibe="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+   <div class="vg"><span>Moet hebben</span>${KEYFAC.map(f=>`<button class="chip soft" type="button" data-kf="${esc(f)}">${esc(f)}</button>`).join('')}</div></div>
   <div class="bar"><span class="count" id="count"></span><div class="active" id="active"></div>
    <select id="sort" style="width:auto;margin-left:auto" aria-label="Sorteren"><option value="best">Best beoordeeld</option><option value="cap">Meeste personen</option><option value="price">Laagste prijs</option><option value="name">Naam A–Z</option></select>
    <div class="seg"><button type="button" data-mode="list">Lijst</button><button type="button" data-mode="map">Kaart</button></div></div>
@@ -506,22 +509,26 @@ function viewSearch(){
  </div></section>`;
  $('#f-where').value=S.where;$('#sort').value=S.sort;renderMatches();results();
 }
+const AVC=['#234A3D','#C76C4D','#5f8a78','#8a6a52','#7d6b9a'];
+const avatar=r=>r.avatar?`<span class="av" style="background-image:url('${r.avatar}')" role="img" aria-label="${esc(r.name)}"></span>`:`<span class="av" style="background-color:${AVC[[...r.name].reduce((a,c)=>a+c.charCodeAt(0),0)%AVC.length]}" aria-hidden="true">${esc((r.name.trim()[0]||'?').toUpperCase())}</span>`;
 function revCard(r,link){
- const v=venues.find(x=>x.id===r.venue);
- return `<${link&&v?`a href="#l-${esc(v.id)}"`:'div'} class="rev"><span class="stars" aria-label="${r.rating} van 5">${starStr(r.rating)}</span><q>${esc(r.text)}</q>
-  <div class="who"><b>${esc(r.name)}</b> · ${esc(r.ev)}${link&&v?` bij ${esc(v.name)}`:''} ${r.sample?'<span class="tag">Voorbeeldreview</span>':''}</div></${link&&v?'a':'div'}>`;
+ const v=venues.find(x=>x.id===r.venue),pic=r.photo||(v&&cover(v));
+ return `<${link&&v?`a href="#l-${esc(v.id)}"`:'div'} class="rev">${pic?`<div class="rp" style="background-image:url('${pic}')">${avatar(r)}</div>`:''}<div class="rb"><span class="stars" aria-label="${r.rating} van 5">${starStr(r.rating)}</span><q>${esc(r.text)}</q>
+  <div class="who">${pic?'':avatar(r)}<span><b>${esc(r.name)}</b> · ${esc(r.ev)}${link&&v?` bij ${esc(v.name)}`:''}</span> ${r.sample?'<span class="tag">Voorbeeldreview</span>':''}${r.photo?'<span class="tag">Eigen foto</span>':''}</div></div></${link&&v?'a':'div'}>`;
 }
 function results(){
  const c={ev:S.ev||null,city:S.where||null,guests:+S.guests||null,budget:S.budget,fac:[]};
- const r=venues.filter(v=>fits(v,c)&&(!S.types.length||S.types.includes(v.type))&&S.fac.every(f=>v.fac.includes(f)));
+ const vt=S.vibe&&(VIBES.find(x=>x[0]===S.vibe)||[,[]])[1];
+ const r=venues.filter(v=>fits(v,c)&&(!vt||vt.includes(v.type))&&S.fac.every(f=>v.fac.includes(f)));
  const by={best:(a,b)=>stars(b).avg-stars(a).avg||a.name.localeCompare(b.name,'nl'),cap:(a,b)=>maxCap(b)-maxCap(a),price:(a,b)=>(a.price||9e9)-(b.price||9e9),name:(a,b)=>a.name.localeCompare(b.name,'nl')};
  r.sort(by[S.sort]);
  $('#count').textContent=`${r.length} ${r.length===1?'locatie':'locaties'}`;
  $('#f-bo').textContent=S.budget?`tot ${eur(S.budget)}`:'geen limiet';
- const act=[];if(S.ev)act.push(['ev',S.ev]);if(S.where)act.push(['where',S.where==='randstad'?'Randstad':cityName(S.where)]);if(+S.guests)act.push(['guests',S.guests+' gasten']);if(S.budget)act.push(['budget','tot '+eur(S.budget)]);S.types.forEach(t=>act.push(['type:'+t,t]));S.fac.forEach(f=>act.push(['fac:'+f,f]));
+ const act=[];if(S.ev)act.push(['ev',S.ev]);if(S.where)act.push(['where',S.where==='randstad'?'Randstad':cityName(S.where)]);if(+S.guests)act.push(['guests',S.guests+' gasten']);if(S.budget)act.push(['budget','tot '+eur(S.budget)]);if(S.vibe)act.push(['vibe',S.vibe]);S.fac.forEach(f=>act.push(['fac:'+f,f]));
  $('#active').innerHTML=act.map(([k,l])=>`<button type="button" data-clear="${esc(k)}" aria-label="Filter ${esc(l)} wissen">${esc(l)}</button>`).join('')+(act.length>1?'<button type="button" data-clear="all" style="background:none;text-decoration:underline">Alles wissen</button>':'');
  document.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('on',b.dataset.mode===S.mode));
  document.querySelectorAll('#evchips .chip').forEach(b=>b.classList.toggle('on',b.dataset.ev===S.ev));
+ document.querySelectorAll('[data-vibe]').forEach(b=>b.classList.toggle('on',b.dataset.vibe===S.vibe));document.querySelectorAll('[data-kf]').forEach(b=>b.classList.toggle('on',S.fac.includes(b.dataset.kf)));
  const out=$('#out');if(rmap){rmap.remove();rmap=null}
  if(!r.length){out.innerHTML=`<div class="empty"><b>Geen locaties die hier precies bij passen.</b><br>Wis een filter of verhoog je budget om meer te zien.</div>`;return}
  if(S.mode==='map'){
@@ -558,6 +565,7 @@ function viewDetail(v){
     <div class="two"><div><label class="f" for="rv-n">Naam</label><input type="text" id="rv-n" required autocomplete="given-name"></div>
     <div><label class="f" for="rv-s">Beoordeling</label><select id="rv-s">${[5,4,3,2,1].map(n=>`<option value="${n}">${starStr(n)} ${['','Slecht','Matig','Goed','Heel goed','Uitstekend'][n]}</option>`).join('')}</select></div></div>
     <label class="f" for="rv-e">Wat organiseerde je?</label><select id="rv-e">${v.suits.map(e=>`<option>${e}</option>`).join('')}</select>
+    <div class="two"><div><label class="f" for="rv-p">Foto van je event <span class="note">(optioneel)</span></label><input type="file" id="rv-p" accept="image/*"></div><div><label class="f" for="rv-a">Profielfoto <span class="note">(optioneel)</span></label><input type="file" id="rv-a" accept="image/*"></div></div>
     <label class="f" for="rv-t">Hoe was het?</label><textarea id="rv-t" required minlength="10" placeholder="Wat ging goed, wat kan beter?"></textarea>
     <p><button class="btn" type="submit">Plaats review</button></p></form></div>
   <div class="sec"><h3>Ligging</h3><p>${esc(v.address)} · <a href="https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}" target="_blank" rel="noopener">Route plannen</a></p><div class="mini"><div class="lmap" id="dm"></div></div></div>
@@ -575,7 +583,7 @@ function viewDetail(v){
   </form><div id="rok"></div>
   ${v.phone||v.email?`<p class="note">Liever direct contact? ${esc(v.phone)}${v.phone&&v.email?' · ':''}${esc(v.email)}</p>`:''}
  </aside></div></div>`;
- const m=mkMap('dm');m.setView([v.lat,v.lng],14);L.marker([v.lat,v.lng],{icon:pin(evColor(v.suits[0]))}).addTo(m);
+ if(window.L){const m=mkMap('dm');m.setView([v.lat,v.lng],14);L.marker([v.lat,v.lng],{icon:pin(evColor(v.suits[0]))}).addTo(m);}
  $('#rf').addEventListener('submit',async e=>{
   e.preventDefault();
   const q={id:uid(),venue:v.id,venueName:v.name,ev:$('#r-ev').value,date:$('#r-d').value,people:+$('#r-p').value,name:$('#r-n').value.trim(),email:$('#r-e').value.trim(),phone:$('#r-t').value.trim(),msg:$('#r-m').value.trim(),created:Date.now(),status:'Nieuw'};
@@ -585,7 +593,8 @@ function viewDetail(v){
  });
  $('#revf').addEventListener('submit',async e=>{
   e.preventDefault();
-  const r={id:uid(),venue:v.id,name:$('#rv-n').value.trim(),rating:+$('#rv-s').value,ev:$('#rv-e').value,text:$('#rv-t').value.trim(),created:Date.now()};
+  const pf=$('#rv-p').files[0],af=$('#rv-a').files[0];
+  const r={id:uid(),venue:v.id,name:$('#rv-n').value.trim(),rating:+$('#rv-s').value,ev:$('#rv-e').value,text:$('#rv-t').value.trim(),created:Date.now(),photo:pf?await shrink(pf,1200):null,avatar:af?await shrink(af,200):null};
   reviews.push(r);await put('reviews',r);viewDetail(v);$('#rv').scrollIntoView();toast('Bedankt voor je review!');
  });
 }
@@ -643,7 +652,7 @@ function editForm(v){
  emap.on('click',x=>{mk.setLatLng(x.latlng);e.lat=x.latlng.lat;e.lng=x.latlng.lng});
 }
 const drawPh=()=>{$('#ph').innerHTML=S.editing.photos.map((p,i)=>`<figure><img src="${p}" alt=""><button type="button" data-rmph="${i}" aria-label="Foto verwijderen">×</button></figure>`).join('')};
-const shrink=file=>new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,1600/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res(null);img.src=u});
+const shrink=(file,max=1600)=>new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res(null);img.src=u});
 const blank=()=>({id:uid(),name:'',city:'',address:'',lat:52.2,lng:5.3,type:TYPES[0],featured:false,suits:[],cap:{},price:0,priceUnit:'per dag',fac:[],desc:'',rating:0,email:'',phone:'',avail:'',photos:[],created:Date.now()});
 function clean(x){
  if(typeof x.lat!=='number'||typeof x.lng!=='number'||!x.name)return null;
@@ -686,9 +695,10 @@ V.addEventListener('click',async e=>{
  const t=e.target;
  const ex=t.closest('[data-ex]');if(ex){$('#aiq').value=ex.dataset.ex;$('#aif').requestSubmit()}
  const q=t.closest('#evchips [data-ev]');if(q){S.ev=q.dataset.ev;results()}
- if(t.id==='more'){S.more=!S.more;t.setAttribute('aria-expanded',S.more);$('#moref').hidden=!S.more}
+ const vb=t.closest('[data-vibe]');if(vb){S.vibe=S.vibe===vb.dataset.vibe?'':vb.dataset.vibe;results()}
+ const kf=t.closest('[data-kf]');if(kf){const f=kf.dataset.kf;S.fac=S.fac.includes(f)?S.fac.filter(x=>x!==f):[...S.fac,f];results()}
  const cl=t.closest('[data-clear]');if(cl){const k=cl.dataset.clear;
-  if(k==='all')Object.assign(S,{ev:'',where:'',guests:'',budget:null,types:[],fac:[]});
+  if(k==='all')Object.assign(S,{ev:'',where:'',guests:'',budget:null,vibe:'',types:[],fac:[]});
   else if(k.startsWith('type:'))S.types=S.types.filter(x=>x!==k.slice(5));else if(k.startsWith('fac:'))S.fac=S.fac.filter(x=>x!==k.slice(4));
   else S[k]=k==='budget'?null:'';
   $('#f-where').value=S.where;$('#f-g').value=S.guests;$('#f-b').value=S.budget||MAXB;
@@ -725,7 +735,8 @@ $('#tundo').addEventListener('click',async()=>{if(!lastDel)return;venues.push(la
 $('#logo').insertAdjacentHTML('afterbegin',LOGO('auto'));$('#flogo').insertAdjacentHTML('afterbegin',LOGO('dark'));
 (async()=>{
  db=await idb();
- venues=((await all('venues'))||[]).map(clean).filter(Boolean);requests=(await all('requests'))||[];reviews=((await all('reviews'))||[]).filter(r=>r&&r.venue&&r.text).map(r=>({...r,rating:Math.max(1,Math.min(5,+r.rating||0))}));
+ venues=((await all('venues'))||[]).map(clean).filter(Boolean);requests=(await all('requests'))||[];const img=x=>typeof x==='string'&&x.startsWith('data:image/')?x:null;
+ reviews=((await all('reviews'))||[]).filter(r=>r&&r.venue&&r.text).map(r=>({...r,name:String(r.name||''),text:String(r.text),ev:String(r.ev||''),rating:Math.max(1,Math.min(5,+r.rating||0)),photo:img(r.photo),avatar:img(r.avatar)}));
  let seeded=false,featDone=false;try{seeded=localStorage.getItem('lai-seeded')==='1';featDone=localStorage.getItem('lai-feat')==='1'}catch(e){}
  if(!venues.length&&!seeded){
   venues=SAMPLE.map((s,i)=>clean({...s,id:'v'+(i+1),created:Date.now()-i*1000}));
