@@ -45,7 +45,14 @@ h3{font-size:18px;font-weight:700}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:clamp(24px,4vw,56px);align-items:center}
 .hero p.lead{font-size:clamp(17px,1.5vw,19px);max-width:46ch;margin:16px 0 26px;color:var(--mute)}
 .photo{display:block;text-decoration:none;position:relative;border-radius:28px;overflow:hidden;aspect-ratio:1/1;max-height:520px;transition:transform .2s;background:var(--panel) center/cover;box-shadow:0 30px 60px -30px rgb(35 74 61/.45)}
-.photo figcaption{position:absolute;left:16px;right:16px;bottom:16px;background:rgb(247 243 233/.95);color:#234A3D;border-radius:20px;padding:14px 16px 10px}.feed{display:grid;margin-top:6px}.feed a{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3ddcf;color:#234A3D;text-decoration:none;font-size:14.5px;line-height:1.35}.feed a:hover strong:last-of-type{text-decoration:underline}.feed i{flex:none;width:36px;height:36px;border-radius:50%;color:#F7F3E9;display:grid;place-items:center;font:700 15px Manrope,sans-serif}.feed small{display:block;color:#5c6f66;font-size:12.5px;margin-top:2px}.photo .trust{margin-left:auto;font:600 12.5px Inter,sans-serif;color:#234A3D;background:#D9E1D2;border-radius:99px;padding:4px 10px;white-space:nowrap}.photo .all{display:block;border-top:1px solid #e3ddcf;padding:12px 0 4px;font-weight:700;color:#234A3D;text-decoration:none}.photo .all:hover{text-decoration:underline}.pop{display:grid;margin-top:6px}.pop button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border:0;border-top:1px solid #e3ddcf;background:none;color:#234A3D;font-weight:600;font-size:15px;text-align:left;padding:4px 2px}.pop button:hover{color:#a9553a}.pop button span{font-size:13px;font-weight:700;color:#a9553a;white-space:nowrap}.photo figcaption .hd{display:flex;gap:10px;align-items:center}
+.photo figcaption{position:absolute;left:16px;right:16px;bottom:16px;background:rgb(247 243 233/.95);color:#234A3D;border-radius:20px;padding:14px 16px 10px}.ghero{background:var(--salie, #D9E1D2)}.ghero h1{font:800 clamp(36px,5vw,64px)/1.05 Manrope,sans-serif;letter-spacing:-.02em;margin:8px 0 0}.kicker a{color:inherit}
+.gtips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}.gtips div{background:#fff;border-radius:20px;padding:22px}.gtips b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#234A3D;color:#F7F3E9;font:800 15px Manrope,sans-serif}.gtips p{margin:12px 0 0}
+.gsub{margin:34px 0 12px}.gchips{display:flex;flex-wrap:wrap;gap:8px}.glinks{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:18px}.glinks a{display:block;padding:12px 0;border-bottom:1px solid var(--line);color:#234A3D;font-weight:600;text-decoration:none}.glinks a:hover,.glinks a[aria-current]{color:#a9553a}
+#proof{position:fixed;left:20px;bottom:20px;z-index:2000;display:flex;align-items:center;gap:6px;max-width:min(380px,calc(100vw - 40px));background:#F7F3E9;border:1px solid #e3ddcf;border-radius:18px;padding:12px 10px 12px 14px;box-shadow:0 20px 40px -18px rgb(35 74 61/.5);transform:translateY(140%);opacity:0;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s;pointer-events:none}
+#proof.show{transform:none;opacity:1;pointer-events:auto}#proof a{display:flex;gap:12px;align-items:center;color:#234A3D;text-decoration:none;font-size:14px;line-height:1.35}#proof i{flex:none;width:38px;height:38px;border-radius:50%;color:#F7F3E9;display:grid;place-items:center;font:700 15px Manrope,sans-serif;font-style:normal}#proof small{display:block;color:#5c6f66;font-size:12.5px;margin-top:2px}#proof button{flex:none;border:0;background:none;color:#5c6f66;font-size:20px;width:32px;height:32px;border-radius:50%}#proof button:hover{background:#D9E1D2}
+@media (prefers-reduced-motion:reduce){#proof{transition:opacity .3s;transform:none}}
+@media (max-width:760px){.gtips,.glinks{grid-template-columns:1fr}#proof{left:12px;right:12px;bottom:12px;max-width:none}}
+.feed{display:grid;margin-top:6px}.feed a{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3ddcf;color:#234A3D;text-decoration:none;font-size:14.5px;line-height:1.35}.feed a:hover strong:last-of-type{text-decoration:underline}.feed i{flex:none;width:36px;height:36px;border-radius:50%;color:#F7F3E9;display:grid;place-items:center;font:700 15px Manrope,sans-serif}.feed small{display:block;color:#5c6f66;font-size:12.5px;margin-top:2px}.photo .trust{margin-left:auto;font:600 12.5px Inter,sans-serif;color:#234A3D;background:#D9E1D2;border-radius:99px;padding:4px 10px;white-space:nowrap}.photo .all{display:block;border-top:1px solid #e3ddcf;padding:12px 0 4px;font-weight:700;color:#234A3D;text-decoration:none}.photo .all:hover{text-decoration:underline}.pop{display:grid;margin-top:6px}.pop button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border:0;border-top:1px solid #e3ddcf;background:none;color:#234A3D;font-weight:600;font-size:15px;text-align:left;padding:4px 2px}.pop button:hover{color:#a9553a}.pop button span{font-size:13px;font-weight:700;color:#a9553a;white-space:nowrap}.photo figcaption .hd{display:flex;gap:10px;align-items:center}
 .photo figcaption b{font:400 19px/1.2 Lora,Georgia,serif;display:block}.photo figcaption small{font:600 13px Inter,sans-serif;color:#a9553a}
 .photo figcaption svg{width:26px;height:32px;flex:none}
 .ai{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:10px;box-shadow:0 20px 50px -28px rgb(35 74 61/.5)}
@@ -214,7 +221,7 @@ input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0
 .rlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:8px}.rlist .rev{background:var(--panel)}
 .rform{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px 20px;margin-top:14px}
 .avg{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}.avg b{font:700 34px Manrope,sans-serif}
-@media (max-width:760px){#n-zoeken{display:none}.nav a{white-space:nowrap}.moref{grid-template-columns:1fr}footer .tl{display:block;margin:6px 0 0}}
+@media (max-width:760px){#n-zoeken,#n-gids{display:none}.nav a{white-space:nowrap}.moref{grid-template-columns:1fr}footer .tl{display:block;margin:6px 0 0}}
 @media (max-width:760px){.photo figcaption .hd{flex-wrap:wrap}.photo .trust{margin-left:0}.photo figcaption .hd b{white-space:nowrap}.photo{aspect-ratio:auto;max-height:none;padding-top:170px}.photo figcaption{position:relative;left:auto;right:auto;bottom:auto;margin:0 12px 12px}}
 @media (max-width:420px){.nav .cta{font-size:14px;padding:8px 12px}}
 </style>
@@ -222,11 +229,11 @@ input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0
 <body>
 <header class="top" id="top"><div class="wrap">
  <a class="logo" href="#zoeken" id="logo"><b>locaties<span>.ai</span></b></a>
- <nav class="nav"><a href="#zoeken" id="n-zoeken">Zoeken</a><a href="#aanbieden" id="n-beheer" class="cta">Voeg je locatie toe</a></nav>
+ <nav class="nav"><a href="#zoeken" id="n-zoeken">Zoeken</a><a href="#gids" id="n-gids">Gidsen</a><a href="#aanbieden" id="n-beheer" class="cta">Voeg je locatie toe</a></nav>
 </div></header>
 <div id="view"><p class="wrap" style="padding-block:120px 40px">Locaties laden…</p></div>
 <footer><div class="wrap"><div><a class="logo" href="#zoeken" id="flogo"><b>locaties<span>.ai</span></b></a><span class="tl">Ruimte voor jouw plannen.</span></div>
- <nav aria-label="Voettekst"><a href="#zoeken">Zoek een plek</a><a href="#alle">Alle locaties</a><a href="#reviews">Reviews</a><a href="#aanbieden">Voeg je locatie toe</a></nav>
+ <nav aria-label="Voettekst"><a href="#zoeken">Zoek een plek</a><a href="#alle">Alle locaties</a><a href="#reviews">Reviews</a><a href="#gids">Gidsen</a><a href="#aanbieden">Voeg je locatie toe</a></nav>
  <div style="font-size:13px">Demo · voorbeeldlocaties en voorbeeldreviews zijn verzonnen.</div></div></footer>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Ongedaan maken</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -460,16 +467,55 @@ function card(v,m){
 }
 
 /* ---------- startpagina ---------- */
-const SAMPLE_BOOK=[["Jolanda","een bedrijfsuitje","v5",12],["Rik","een productlancering","v1",47],["Fatima","een heidag","v2",130]];
+// Sociale bewijskracht: echte aanvragen eerst. Voorbeelden zijn altijd gelabeld en gaan uit met SHOW_SAMPLE_PROOF=false.
+const SHOW_SAMPLE_PROOF=true;
+const SAMPLE_BOOK=[["Jolanda","een bedrijfsuitje","v5",12],["Rik","een productlancering","v1",47],["Fatima","een heidag","v2",130],["Mark","een congres","v4",190],["Lotte","een pop-up shop","v3",260],["Daan","een verjaardag","v7",400]];
+const agoStr=m=>m<60?`${m} min geleden`:m<1440?`${Math.round(m/60)} uur geleden`:`${Math.round(m/1440)} dagen geleden`;
+function proofItems(n){
+ const vOf=id=>venues.find(x=>x.id===id);
+ const real=[...requests].sort((a,b)=>b.created-a.created).filter(r=>vOf(r.venue)&&r.name).slice(0,n).map(r=>({n:r.name.split(' ')[0],t:r.status==='Bevestigd'?'boekte':'vroeg aan:',e:(r.ev||'een bijeenkomst').toLowerCase(),v:vOf(r.venue),m:Math.max(1,Math.round((Date.now()-r.created)/6e4)),sample:false}));
+ const smp=SHOW_SAMPLE_PROOF?SAMPLE_BOOK.map(([n,e,id,m])=>({n,t:'boekte',e,v:vOf(id),m,sample:true})).filter(x=>x.v):[];
+ return [...real,...smp].slice(0,n);
+}
 function feed(){
- const vOf=id=>venues.find(x=>x.id===id),ago=m=>m<60?`${m} min geleden`:m<1440?`${Math.round(m/60)} uur geleden`:`${Math.round(m/1440)} dagen geleden`;
- const real=[...requests].sort((a,b)=>b.created-a.created).filter(r=>vOf(r.venue)&&r.name).slice(0,3).map(r=>({n:r.name.split(' ')[0],t:r.status==='Bevestigd'?'boekte':'vroeg aan:',e:(r.ev||'een bijeenkomst').toLowerCase(),v:vOf(r.venue),m:Math.max(1,Math.round((Date.now()-r.created)/6e4)),sample:false}));
- const items=[...real,...SAMPLE_BOOK.map(([n,e,id,m])=>({n,t:'boekte',e,v:vOf(id),m,sample:true})).filter(x=>x.v)].slice(0,3);
+ const items=proofItems(3);if(!items.length)return `<div class="hd">${LOGO()}<b>Ruimte voor jouw plannen</b></div><a class="all" href="#alle">Bekijk alle ${venues.length} locaties →</a>`;
  const rs=reviews.length?reviews.reduce((t,r)=>t+r.rating,0)/reviews.length:0;
  return `<div class="hd">${LOGO()}<b>Net geboekt</b>${rs?`<em class="trust">★ ${rs.toFixed(1).replace('.',',')} gemiddeld · ${reviews.length} reviews</em>`:''}</div>
- <div class="feed">${items.map((x,i)=>`<a href="#l-${esc(x.v.id)}"><i style="background:${AVC[i%AVC.length]}">${esc(x.n[0]||'?')}</i><span><strong>${esc(x.n)}</strong> ${x.t} ${esc(x.e)} bij <strong>${esc(x.v.name)}</strong><small>${esc(cityName(x.v.city))} · ${x.sample?'Voorbeeld':ago(x.m)}</small></span></a>`).join('')}</div>
+ <div class="feed">${items.map((x,i)=>`<a href="#l-${esc(x.v.id)}"><i style="background:${AVC[i%AVC.length]}">${esc(x.n[0]||'?')}</i><span><strong>${esc(x.n)}</strong> ${x.t} ${esc(x.e)} bij <strong>${esc(x.v.name)}</strong><small>${esc(cityName(x.v.city))} · ${x.sample?'Voorbeeld':agoStr(x.m)}</small></span></a>`).join('')}</div>
  <a class="all" href="#alle">Bekijk alle ${venues.length} locaties →</a>`;
 }
+const GCITY=[
+ ["amsterdam","Amsterdam","In Amsterdam zit je dicht op elkaar: grachtenpanden, oude fabriekshallen en studio's met veel daglicht. Handig voor gasten die met de trein komen, maar boek op tijd, want de leukste plekken gaan snel.",["Kies een plek dicht bij een station of metrohalte, parkeren is duur en schaars.","Vraag naar de geluidsregels: in woonbuurten gelden vaak vroege eindtijden.","Plan een buffer voor laden en lossen, smalle straten maken leveren lastig."]],
+ ["rotterdam","Rotterdam","Rotterdam is ruim en rauw: havenloodsen, pakhuizen en moderne zalen met uitzicht. Ideaal voor events en pop-ups die opvallen.",["Grote hallen zijn flexibel, check wel verwarming en akoestiek.","Veel locaties liggen aan het water: denk aan vervoer per watertaxi als extraatje.","Bij pop-ups: vraag naar passanten en zichtbaarheid vanaf de straat."]],
+ ["utrecht","Utrecht","Utrecht ligt midden in het land, dus iedereen is er snel. Rondom de stad vind je landgoederen en groene plekken voor heidagen en trainingen.",["Centraal gelegen: handig als je team uit het hele land komt.","Voor een heidag is een landgoed net buiten de stad vaak rustiger en betaalbaarder.","Check of er genoeg parkeerplek is als gasten met de auto komen."]],
+ ["den haag","Den Haag","Den Haag combineert statige panden met strand en duinen. Sterk voor congressen, zakelijke bijeenkomsten en etentjes met een chique randje.",["Veel congreszalen hebben vaste techniek: vraag wat er bij de prijs zit.","Een locatie bij de kust geeft je event een eigen sfeer, houd wel rekening met het weer.","Combineer een meeting met een diner op dezelfde plek, dat scheelt reistijd."]],
+ ["eindhoven","Eindhoven","Eindhoven draait om design en techniek. Denk aan industriële gebouwen, creatieve studio's en plekken die zich goed lenen voor lanceringen.",["Industriële ruimtes zijn perfect voor productlanceringen en demo's.","Vraag naar stroom en wifi-capaciteit als je veel apparatuur meeneemt.","Rond grote evenementen in de stad zijn hotels snel vol: boek overnachtingen op tijd."]]];
+const GTYPE=[
+ ["vergaderlocatie","Vergaderlocatie","Meeting","Een goede vergaderlocatie is rustig, licht en heeft alles klaarstaan: scherm, wifi en koffie. Zo begin je meteen in plaats van eerst kabels te zoeken.",["Kies de opstelling die bij je doel past: carré om te overleggen, theater om te presenteren.","Daglicht en buitenlucht houden mensen scherper dan een zaal zonder ramen.","Vraag naar een dagarrangement met lunch, dat is vaak voordeliger."]],
+ ["congreslocatie","Congreslocatie","Congres","Bij een congres draait alles om logistiek: één grote zaal, ruimte voor break-outs en een plek voor de lunch en de netwerkborrel.",["Reken met theateropstelling voor de plenaire sessie en losse zalen voor workshops.","Check bereikbaarheid met OV en hoeveel parkeerplaatsen er zijn.","Vraag of techniek en een technicus inbegrepen zijn."]],
+ ["eventlocatie","Eventlocatie","Event","Een event moet blijven hangen. Kies een plek met karakter waar je zelf kunt aankleden, van een loods tot een kas vol groen.",["Een lege ruimte geeft vrijheid, maar betekent ook meer zelf regelen.","Check de maximale capaciteit staand én zittend.","Vraag naar eindtijden en geluidsregels."]],
+ ["feestlocatie","Feestlocatie","Feest","Een feestlocatie moet ruimte hebben om te dansen, een goede bar en buren die er niet van wakker liggen.",["Vraag of er een vaste cateraar is of dat je zelf mag kiezen.","Een minimale besteding in plaats van zaalhuur is vaak gunstig.","Check of er een garderobe en voldoende toiletten zijn."]],
+ ["verjaardagslocatie","Verjaardagslocatie","Verjaardag","Voor een verjaardag wil je een plek die voelt als thuis, maar dan groter. Denk aan een bovenzaal, een boerderij of een huiskamerachtige ruimte.",["Diner of borrel? Dat bepaalt welke opstelling en catering je nodig hebt.","Een plek met buitenruimte is fijn in de zomer en voor rokers.","Vraag of je zelf muziek of decoratie mag meenemen."]],
+ ["pop-up-locatie","Pop-up locatie","Pop-up shop","Een pop-up werkt als mensen je zien. Kies een ruimte met een etalage, veel aanloop en een huurperiode die past bij je plan.",["Zichtbaarheid vanaf de straat is belangrijker dan vierkante meters.","Vraag naar de kortste huurperiode en wat er aan inrichting aanwezig is.","Check of je mag adverteren op de gevel of de stoep."]]];
+function setMeta(t,d){document.title=t;let m=document.querySelector('meta[name=description]');if(!m){m=document.createElement('meta');m.name='description';document.head.appendChild(m)}m.content=d}
+function viewGuide(slug){
+ const c=GCITY.find(g=>g[0].replace(' ','-')===slug),t=GTYPE.find(g=>g[0]===slug);
+ const tips=l=>`<div class="gtips">${l.map((x,i)=>`<div><b>${i+1}</b><p>${esc(x)}</p></div>`).join('')}</div>`;
+ const more=`<section class="band"><div class="wrap"><h2>Meer <span class="lora">gidsen</span></h2>${guideLinks(slug)}</div></section>`;
+ if(!slug||(!c&&!t)){setMeta('Gidsen · locaties.ai','Tips en locaties per stad en per soort ruimte.');$('#view').innerHTML=`<section class="band ghero"><div class="wrap"><p class="kicker">Gidsen</p><h1>Ruimte voor <span class="lora">jouw plannen</span></h1><p class="lead">Tips en de beste plekken, per stad en per soort ruimte.</p>${guideLinks('')}</div></section>`;return}
+ let h1,intro,list,chips,label;
+ if(c){const[key,name,txt,tp]=c;label=name;h1=`Locatie huren in <span class="lora">${esc(name)}</span>`;intro=txt;list=venues.filter(v=>inArea(v,key));
+  chips=GTYPE.map(g=>`<button class="chip" type="button" data-go="${esc(g[2])}|${esc(key)}">${esc(g[1])} in ${esc(name)}</button>`).join('');
+  setMeta(`Locatie huren in ${name} · locaties.ai`,txt);$('#view').innerHTML=page(tp)}
+ else{const[,name,ev,txt,tp]=t;label=name;h1=`${esc(name)} <span class="lora">huren</span>`;intro=txt;list=venues.filter(v=>v.suits.includes(ev));
+  chips=GCITY.map(g=>`<button class="chip" type="button" data-go="${esc(ev)}|${esc(g[0])}">${esc(name)} in ${esc(g[1])}</button>`).join('');
+  setMeta(`${name} huren · locaties.ai`,txt);$('#view').innerHTML=page(tp)}
+ function page(tp){return `<section class="band ghero"><div class="wrap"><p class="kicker"><a href="#gids">Gidsen</a> · ${esc(label)}</p><h1>${h1}</h1><p class="lead">${esc(intro)}</p></div></section>
+ <section class="band"><div class="wrap"><h2>Waar let je <span class="lora">op?</span></h2>${tips(tp)}</div></section>
+ <section class="band"><div class="wrap"><div class="mhead"><h2>${list.length} ${list.length===1?'plek':'plekken'} <span class="lora">om te bekijken</span></h2><a href="#alle" class="btn">Alle locaties</a></div>${list.length?`<div class="cards">${list.map(v=>card(v)).join('')}</div>`:`<p class="lead">Hier staan nog geen locaties. <a href="#aanbieden">Heb jij er een? Voeg je locatie toe.</a></p>`}
+ <h3 class="gsub">Direct zoeken</h3><div class="gchips">${chips}</div></div></section>${more}`}
+}
+function guideLinks(cur){return `<div class="glinks"><div><h3>Per stad</h3>${GCITY.map(g=>`<a href="#gids-${g[0].replace(' ','-')}"${g[0].replace(' ','-')===cur?' aria-current="page"':''}>Locatie huren in ${esc(g[1])} →</a>`).join('')}</div><div><h3>Per soort ruimte</h3>${GTYPE.map(g=>`<a href="#gids-${g[0]}"${g[0]===cur?' aria-current="page"':''}>${esc(g[1])} huren →</a>`).join('')}</div></div>`}
 const EXSHORT=["Pop-up in de Randstad","Heidag bij Utrecht","Bedrijfsfeest Amsterdam","Verjaardag met diner"];
 const EXAMPLES=["Pop-up shop in de Randstad","Heidag met 25 mensen in het groen bij Utrecht","Bedrijfsfeest voor 120 collega's in Amsterdam","Verjaardag met diner voor 60 vrienden"];
 let rmap=null;
@@ -683,13 +729,26 @@ function toast(m,undo){$('#tmsg').textContent=m;$('#tundo').style.display=undo?'
 /* ---------- routing en events ---------- */
 function route(){
  const h=location.hash.slice(1),adm=h==='aanbieden'||h==='beheer';
+ if(!h.startsWith('gids'))setMeta('locaties.ai · Ruimte voor jouw plannen','Vind in één zin de perfecte locatie voor je congres, meeting, event, feest, verjaardag of pop-up shop.');proofToggle(adm);
  if(rmap){rmap.remove();rmap=null}
- $('#n-zoeken').classList.toggle('on',!adm);$('#n-beheer').classList.toggle('on',adm);
- if(h.startsWith('l-')){viewDetail(venues.find(v=>v.id===h.slice(2)));window.scrollTo(0,0)}
+ const gd=h.startsWith('gids');$('#n-zoeken').classList.toggle('on',!adm&&!gd);$('#n-gids').classList.toggle('on',gd);$('#n-beheer').classList.toggle('on',adm);
+ if(h==='gids'||h.startsWith('gids-')){viewGuide(h.slice(5));window.scrollTo(0,0)}
+ else if(h.startsWith('l-')){viewDetail(venues.find(v=>v.id===h.slice(2)));window.scrollTo(0,0)}
  else if(adm){viewAdmin();window.scrollTo(0,0)}
  else{viewSearch();const t=['alle','uitgelicht','reviews'].includes(h)&&$('#'+h);if(t)t.scrollIntoView();else window.scrollTo(0,0)}
 }
 window.addEventListener('hashchange',route);
+let proofT=null,proofI=3,proofOff=false;
+function proofToggle(adm){proofOff=adm||sessionStorage.getItem('lai-proof-off')==='1';if(proofOff)$('#proof')?.classList.remove('show')}
+function proofStart(){
+ const box=document.createElement('div');box.id='proof';box.setAttribute('role','status');box.setAttribute('aria-live','polite');document.body.appendChild(box);
+ const next=()=>{const items=proofItems(6);if(proofOff||!items.length){proofT=setTimeout(next,10000);return}
+  const x=items[proofI++%items.length];
+  box.innerHTML=`<a href="#l-${esc(x.v.id)}"><i style="background:${AVC[proofI%AVC.length]}">${esc(x.n[0]||'?')}</i><span><strong>${esc(x.n)}</strong> ${x.t} ${esc(x.e)} bij <strong>${esc(x.v.name)}</strong><small>${esc(cityName(x.v.city))} · ${x.sample?'Voorbeeld':agoStr(x.m)}</small></span></a><button type="button" aria-label="Sluiten">×</button>`;
+  box.querySelector('button').onclick=()=>{sessionStorage.setItem('lai-proof-off','1');proofOff=true;box.classList.remove('show')};
+  box.classList.add('show');proofT=setTimeout(()=>{box.classList.remove('show');proofT=setTimeout(next,9000)},6000)};
+ proofT=setTimeout(next,6000);
+}
 const V=$('#view');
 V.addEventListener('submit',async e=>{
  if(e.target.id==='aif'){e.preventDefault();const q=$('#aiq').value.trim();if(!q)return $('#aiq').focus();S.q=q;aiCtl?.abort();runSearch(q)}
@@ -703,6 +762,7 @@ V.addEventListener('submit',async e=>{
 });
 V.addEventListener('click',async e=>{
  const t=e.target;
+ const go=t.closest('[data-go]');if(go){const[ev,w]=go.dataset.go.split('|');Object.assign(S,{ev,where:w,guests:'',budget:null,vibe:'',types:[],fac:[],match:null,crit:null});location.hash='#alle';if(location.hash==='#alle')route();return}
  const ex=t.closest('[data-ex]');if(ex){$('#aiq').value=ex.dataset.ex;$('#aif').requestSubmit()}
  const q=t.closest('#evchips [data-ev]');if(q){S.ev=q.dataset.ev;results()}
  const vb=t.closest('[data-vibe]');if(vb){S.vibe=S.vibe===vb.dataset.vibe?'':vb.dataset.vibe;results()}
@@ -759,7 +819,7 @@ $('#logo').insertAdjacentHTML('afterbegin',LOGO('auto'));$('#flogo').insertAdjac
  if(!revDone&&!reviews.length){const t=Date.now();for(const [i,[vid,name,ev,rating,text]] of SAMPLE_REV.entries()){if(!venues.some(v=>v.id===vid))continue;const r={id:'r'+(i+1),venue:vid,name,ev,rating,text,created:t-(i+1)*3*86400000,sample:true};reviews.push(r);await put('reviews',r)}}
  try{localStorage.setItem('lai-seeded','1');localStorage.setItem('lai-feat','1');localStorage.setItem('lai-rev','1')}catch(e){}
  MAXB=Math.max(1000,Math.ceil(Math.max(0,...venues.map(v=>v.price||0))/250)*250);
- route();
+ route();proofStart();
 })();
 (async()=>{try{if(window.claude?.use)sample=await window.claude.use('sample')}catch(e){sample=null}})();
 }

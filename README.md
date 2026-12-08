@@ -41,3 +41,8 @@ De workflow in `.github/workflows/pages.yml` publiceert de site bij elke push na
 - [Leaflet](https://leafletjs.com/) 1.9.4 met OpenStreetMap-kaarttegels
 - Vanilla HTML, CSS en JavaScript, geen build-stap
 - Huisstijl volgens het locaties.ai-brandbook (diep bos, warm krijt, gebakken klei, salie; Manrope, Inter en Lora). `kas.webp` komt uit het brandbook
+
+## Gidsen en 'Net geboekt'
+
+- Gidspagina's per stad (`#gids-amsterdam`, …) en per soort ruimte (`#gids-vergaderlocatie`, …), overzicht op `#gids`.
+- De 'Net geboekt'-melding en het fotoblok tonen eerst echte aanvragen. Voorbeeldboekingen zijn altijd gelabeld als 'Voorbeeld' en zet je uit met `SHOW_SAMPLE_PROOF=false` in `index.html`.
