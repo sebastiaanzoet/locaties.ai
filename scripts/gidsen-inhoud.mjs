@@ -1,4 +1,5 @@
 // Inhoud van de gidspagina's en blogs. Pas hier tekst aan en draai daarna: node scripts/build-gidsen.mjs
+// Pop-up en concept store pagina's staan in popup-inhoud.mjs.
 // Elke pagina: slug, titel (h1), seo (title-tag), omschrijving (meta description), intro, secties [{kop, tekst[]}], faq [[vraag, antwoord]], app (link in de app), soort.
 
 export const STEDEN = [
@@ -209,25 +210,6 @@ export const SOORTEN = [
       ['Kan ik een locatie voor een paar uur huren?', 'Vaak wel, bijvoorbeeld per dagdeel of per avond. Vraag naar de minimale huurtijd.'],
     ],
   },
-  {
-    slug: 'pop-up-locatie-huren', soort: 'ruimte', app: '#gids-pop-up-locatie', naam: 'Pop-up locatie',
-    titel: 'Pop-up locatie huren',
-    seo: 'Pop-up locatie huren: winkelruimte voor kort | locaties.ai',
-    omschrijving: 'Een pop-up shop openen? Zo vind je een winkelruimte voor korte tijd met zichtbaarheid en aanloop. Tips over huurperiode, inrichting en etalage.',
-    intro: 'Een pop-up werkt als mensen je zien. Kies een ruimte met een etalage, veel aanloop en een huurperiode die past bij je plan.',
-    secties: [
-      { kop: 'Zichtbaarheid eerst', tekst: [
-        'Een kleine ruimte in een drukke straat levert vaak meer op dan een grote ruimte om de hoek. Kijk op verschillende momenten hoeveel mensen er langslopen.' ] },
-      { kop: 'Huurperiode', tekst: [
-        'Pop-ups worden verhuurd per dag, week of maand. Vraag naar de kortste periode en of je kunt verlengen als het goed loopt.' ] },
-      { kop: 'Inrichting en regels', tekst: [
-        'Is er al verlichting, een kassa-plek, rekken of een paskamer? En mag je de etalage bestickeren of iets op de stoep zetten?' ] },
-    ],
-    faq: [
-      ['Hoe kort kan ik een pop-up huren?', 'Dat verschilt per locatie: soms al vanaf één dag, soms vanaf een week. Vraag het bij je aanvraag.'],
-      ['Wat heb ik nodig om te openen?', 'Een ruimte, een manier om af te rekenen, inrichting en promotie. Check ook of je een vergunning nodig hebt voor reclame buiten.'],
-    ],
-  },
 ];
 
 export const BLOGS = [
@@ -253,21 +235,6 @@ export const BLOGS = [
         'Beschrijf je meeting in één zin in de zoekbalk van locaties.ai, bijvoorbeeld “heidag met 25 mensen in het groen bij Utrecht”, en je ziet meteen welke plekken passen.' ] },
     ],
     faq: [['Wanneer boek ik een vergaderlocatie?', 'Voor een kleine meeting een paar weken vooruit, voor een grote groep of populaire datum liefst een paar maanden.']],
-  },
-  {
-    slug: 'pop-up-shop-openen-stappenplan', soort: 'blog', app: '#gids-pop-up-locatie',
-    titel: 'Pop-up shop openen: een stappenplan',
-    seo: 'Pop-up shop openen: stappenplan van idee tot opening | locaties.ai',
-    omschrijving: 'Een pop-up shop openen in vijf stappen: doel, locatie, inrichting, promotie en afrekenen. Praktisch en zonder gedoe.',
-    intro: 'Een pop-up shop is een slimme manier om je merk te laten zien, een product te testen of voorraad te verkopen. Zo pak je het aan.',
-    secties: [
-      { kop: '1. Bepaal je doel', tekst: ['Wil je verkopen, nieuwe klanten bereiken of een product testen? Je doel bepaalt welke plek en hoe lang je huurt.'] },
-      { kop: '2. Kies de locatie', tekst: ['Zoek een plek met aanloop en een etalage. Kijk op verschillende momenten van de dag hoe druk het is.'] },
-      { kop: '3. Richt slim in', tekst: ['Houd het simpel: goede verlichting, een duidelijke etalage en een plek om af te rekenen. Huur of leen rekken en meubels in plaats van te kopen.'] },
-      { kop: '4. Maak het bekend', tekst: ['Begin een paar weken vooraf met promotie via social media en je nieuwsbrief. Een openingsavond trekt mensen naar binnen.'] },
-      { kop: '5. Afrekenen en evalueren', tekst: ['Zorg voor een pinautomaat of mobiele kassa. Houd bij wat werkt, zodat je volgende pop-up nog beter wordt.'] },
-    ],
-    faq: [['Hoe lang duurt een pop-up meestal?', 'Van één dag tot een paar maanden. Veel pop-ups lopen een paar weken.']],
   },
   {
     slug: 'bedrijfsfeest-organiseren-tips', soort: 'blog', app: '#gids-feestlocatie',
