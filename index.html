@@ -342,6 +342,8 @@ const idb=()=>new Promise(res=>{try{const r=indexedDB.open('locaties-ai',2);r.on
 const tx=(st,mode,fn)=>new Promise(res=>{if(!db)return res(null);try{const t=db.transaction(st,mode);const r=fn(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch(e){res(null)}});
 /* Live: Supabase (config.js). Zonder config draait alles als demo in deze browser. */
 const CFG=window.LAI||{},LIVE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+const okImg=p=>typeof p==='string'&&(p.startsWith('data:image/')||(!!CFG.supabaseUrl&&p.startsWith(CFG.supabaseUrl.replace(/\/$/,'')+'/storage/v1/object/public/photos/')));
+let lastErr='';
 let sb=null,me=null,isAdm=false,feedReq=[];const known=new Set();
 async function sbInit(){
  await new Promise((res,rej)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';x.onload=res;x.onerror=rej;document.head.appendChild(x)});
@@ -361,11 +363,22 @@ async function rAll(st){
  if(error){console.warn(st,error.message);return []}
  return data.map(r=>{known.add(st+':'+r.id);return st==='venues'?{...r.data,id:r.id,_pub:r.published,_mine:!!me&&r.owner===me.id}:{...r.data,id:r.id}});
 }
+async function upload(dataUrl,path){
+ const b=await (await fetch(dataUrl)).blob();
+ const {error}=await sb.storage.from('photos').upload(path,b,{contentType:b.type||'image/jpeg',upsert:false});
+ if(error)throw new Error('foto uploaden: '+error.message);
+ return sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+}
 async function rPut(st,x){
+ lastErr='';
+ try{
+  if(st==='venues'&&x.photos?.length)x.photos=await Promise.all(x.photos.map((p,i)=>p.startsWith('data:')?upload(p,`venues/${x.id}/${Date.now()}-${i}.jpg`):p));
+  if(st==='reviews'){if(x.photo?.startsWith('data:'))x.photo=await upload(x.photo,`reviews/${x.id}/photo.jpg`);if(x.avatar?.startsWith('data:'))x.avatar=await upload(x.avatar,`reviews/${x.id}/avatar.jpg`)}
+ }catch(e){lastErr=e.message;console.warn(e);return false}
  const d=strip(x),k=st+':'+x.id;let res;
  if(known.has(k))res=await sb.from(st).update({data:d}).eq('id',x.id);
  else{const row={id:x.id,data:d};if(st==='requests')row.venue=x.venue;res=await sb.from(st).insert(row);if(!res.error)known.add(k)}
- if(res.error){console.warn(res.error.message);return false}
+ if(res.error){lastErr=res.error.message;console.warn(res.error);return false}
  return true;
 }
 async function rDel(st,id){const {error}=await sb.from(st).delete().eq('id',id);if(!error)known.delete(st+':'+id);return !error}
@@ -680,7 +693,7 @@ function viewDetail(v){
   const q={id:uid(),venue:v.id,venueName:v.name,ev:$('#r-ev').value,date:$('#r-d').value,people:+$('#r-p').value,name:$('#r-n').value.trim(),email:$('#r-e').value.trim(),phone:$('#r-t').value.trim(),msg:$('#r-m').value.trim(),created:Date.now(),status:'Nieuw'};
   const btn=e.submitter;if(btn)btn.disabled=true;
   const ok=await put('requests',q);if(btn)btn.disabled=false;
-  if(ok===false)return toast('Versturen lukte niet. Probeer het nog een keer.');
+  if(ok===false)return toast('Versturen lukte niet'+(lastErr?` (${lastErr})`:'')+'. Probeer het nog een keer.');
   requests.push(q);
   notify(`Nieuwe aanvraag: ${q.venueName}`,{Locatie:q.venueName,'Soort bijeenkomst':q.ev,Datum:q.date,Gasten:q.people,Naam:q.name,'E-mail':q.email,Telefoon:q.phone,Bericht:q.msg},q.email);
   $('#rf').hidden=true;
@@ -690,7 +703,7 @@ function viewDetail(v){
   e.preventDefault();
   const pf=$('#rv-p').files[0],af=$('#rv-a').files[0];
   const r={id:uid(),venue:v.id,name:$('#rv-n').value.trim(),rating:+$('#rv-s').value,ev:$('#rv-e').value,text:$('#rv-t').value.trim(),created:Date.now(),photo:pf?await shrink(pf,1200):null,avatar:af?await shrink(af,200):null};
-  reviews.push(r);await put('reviews',r);viewDetail(v);$('#rv').scrollIntoView();toast('Bedankt voor je review!');
+  const ok=await put('reviews',r);if(ok===false)return toast('Review plaatsen lukte niet'+(lastErr?` (${lastErr})`:'')+'.');reviews.push(r);viewDetail(v);$('#rv').scrollIntoView();toast('Bedankt voor je review!');
  });
 }
 
@@ -753,14 +766,14 @@ function editForm(v){
  emap.on('click',x=>{mk.setLatLng(x.latlng);e.lat=x.latlng.lat;e.lng=x.latlng.lng});
 }
 const drawPh=()=>{$('#ph').innerHTML=S.editing.photos.map((p,i)=>`<figure><img src="${p}" alt=""><button type="button" data-rmph="${i}" aria-label="Foto verwijderen">×</button></figure>`).join('')};
-const shrink=(file,max=1600)=>new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res(null);img.src=u});
+const shrink=(file,max=1400)=>new Promise(res=>{const img=new Image();const u=URL.createObjectURL(file);img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=img.width*k;c.height=img.height*k;c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>res(null);img.src=u});
 const blank=()=>({id:uid(),name:'',city:'',address:'',lat:52.2,lng:5.3,type:TYPES[0],featured:false,suits:[],cap:{},price:0,priceUnit:'per dag',fac:[],desc:'',rating:0,email:'',phone:'',avail:'',photos:[],created:Date.now()});
 function clean(x){
  if(typeof x.lat!=='number'||typeof x.lng!=='number'||!x.name)return null;
  const b=blank();const cap={};SETUPS.forEach(s=>{if(+x.cap?.[s[0]])cap[s[0]]=+x.cap[s[0]]});
  return {...b,id:String(x.id||b.id),name:String(x.name),city:String(x.city||''),address:String(x.address||''),lat:x.lat,lng:x.lng,type:TYPES.includes(x.type)?x.type:'Bijzonder',featured:!!x.featured,
   suits:(x.suits||[]).filter(s=>EVENTS.some(e=>e[0]===s)),cap,price:+x.price||0,priceUnit:String(x.priceUnit||''),fac:(x.fac||[]).filter(f=>FAC.includes(f)),desc:String(x.desc||''),
-  rating:Math.max(0,Math.min(5,+x.rating||0)),email:String(x.email||''),phone:String(x.phone||''),avail:String(x.avail||''),photos:(x.photos||[]).filter(p=>typeof p==='string'&&p.startsWith('data:image/')),created:+x.created||Date.now()};
+  rating:Math.max(0,Math.min(5,+x.rating||0)),email:String(x.email||''),phone:String(x.phone||''),avail:String(x.avail||''),photos:(x.photos||[]).filter(okImg),created:+x.created||Date.now()};
 }
 async function importJSON(t){
  let d;try{d=JSON.parse(t)}catch(e){return 'Dat is geen geldige JSON.'}
@@ -807,7 +820,7 @@ V.addEventListener('submit',async e=>{
   Object.assign(x,{name:$('#e-n').value.trim(),city:$('#e-c').value.trim(),type:$('#e-t').value,address:$('#e-a').value.trim(),price:+$('#e-p').value||0,priceUnit:$('#e-u').value,desc:$('#e-d').value.trim(),avail:$('#e-av').value.trim(),email:$('#e-em').value.trim(),phone:$('#e-ph').value.trim(),rating:+$('#e-r').value,featured:$('#e-ft').checked,
    suits:[...document.querySelectorAll('[name=suit]:checked')].map(i=>i.value),fac:[...document.querySelectorAll('[name=fac]:checked')].map(i=>i.value),cap:Object.fromEntries([...document.querySelectorAll('[data-cap]')].filter(i=>+i.value).map(i=>[i.dataset.cap,+i.value]))});
   if(!x.suits.length)return toast('Kies minstens één soort bijeenkomst.');
-  const i=venues.findIndex(v=>v.id===x.id);const ok=await put('venues',x);if(ok===false)return toast('Opslaan lukte niet. Probeer het nog een keer.');
+  const i=venues.findIndex(v=>v.id===x.id);const ok=await put('venues',x);if(ok===false)return toast('Opslaan lukte niet'+(lastErr?` (${lastErr})`:'')+'. Probeer het nog een keer.');
   if(LIVE&&i<0){x._mine=true;x._pub=isAdm;notify(`Nieuwe locatie aangemeld: ${x.name}`,{Locatie:x.name,Plaats:x.city,'E-mail':x.email,Telefoon:x.phone,Door:me?.email||''},x.email||me?.email)}
   if(i>=0)venues[i]=x;else venues.push(x);S.editing=null;S.adm='loc';viewAdmin();toast(i>=0?`“${x.name}” opgeslagen.`:LIVE&&!isAdm?`Bedankt! “${x.name}” staat online zodra we hem hebben bekeken.`:`“${x.name}” staat online.`)}
 });
@@ -832,7 +845,7 @@ V.addEventListener('click',async e=>{
  const ed=t.closest('[data-edit]');if(ed){S.adm='loc';S.editing=JSON.parse(JSON.stringify(venues.find(v=>v.id===ed.dataset.edit)));viewAdmin()}
  const dl=t.closest('[data-del]');if(dl){const v=venues.find(x=>x.id===dl.dataset.del);venues=venues.filter(x=>x!==v);await del('venues',v.id);lastDel=v;viewAdmin();toast(`“${v.name}” verwijderd.`,true)}
  if(t.id==='logout'){await sb.auth.signOut();await loadData();location.hash='#zoeken';return}
- const pb=t.closest('[data-pub]');if(pb){const {error}=await sb.from('venues').update({published:true}).eq('id',pb.dataset.pub);if(error)return toast('Online zetten lukte niet.');const v=venues.find(x=>x.id===pb.dataset.pub);if(v)v._pub=true;viewAdmin();return toast(`“${v?.name}” staat online.`)}
+ const pb=t.closest('[data-pub]');if(pb){const {error}=await sb.from('venues').update({published:true}).eq('id',pb.dataset.pub);if(error)return toast('Online zetten lukte niet ('+error.message+').');const v=venues.find(x=>x.id===pb.dataset.pub);if(v)v._pub=true;viewAdmin();return toast(`“${v?.name}” staat online.`)}
  if(t.id==='seed'){let n=0;for(const [i,x] of SAMPLE.entries()){const v=clean({...x,id:'v'+(i+1),created:Date.now()-i*1000});if(venues.some(y=>y.id===v.id))continue;if(await put('venues',v)!==false){v._pub=true;v._mine=true;venues.push(v);n++}}viewAdmin();return toast(`${n} voorbeeldlocaties toegevoegd.`)}
  const rp=t.closest('[data-rmph]');if(rp){S.editing.photos.splice(+rp.dataset.rmph,1);drawPh()}
  const json=()=>JSON.stringify({venues,requests},null,1),msg=s=>$('#dmsg').textContent=s;
@@ -857,7 +870,7 @@ V.addEventListener('input',e=>{const t=e.target;
 $('#tundo').addEventListener('click',async()=>{if(!lastDel)return;venues.push(lastDel);await put('venues',lastDel);lastDel=null;$('#toast').classList.remove('show');viewAdmin()});
 
 $('#logo').insertAdjacentHTML('afterbegin',LOGO('auto'));$('#flogo').insertAdjacentHTML('afterbegin',LOGO('dark'));
-const img=x=>typeof x==='string'&&x.startsWith('data:image/')?x:null;
+const img=x=>okImg(x)?x:null;
 const cleanRev=l=>(l||[]).filter(r=>r&&r.venue&&r.text).map(r=>({...r,name:String(r.name||''),text:String(r.text),ev:String(r.ev||''),rating:Math.max(1,Math.min(5,+r.rating||0)),photo:img(r.photo),avatar:img(r.avatar)}));
 async function loadData(){
  await whoami();known.clear();
