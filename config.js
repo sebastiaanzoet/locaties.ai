@@ -4,5 +4,5 @@
 window.LAI = {
   supabaseUrl: "",   // Supabase → Project Settings → API → Project URL
   supabaseKey: "",   // Supabase → Project Settings → API → anon public key
-  web3formsKey: ""   // web3forms.com → Access Key (aanvragen gaan naar jouw mailbox)
+  web3formsKey: "3cbefa10-0d4f-495f-abd6-826c17823661"   // web3forms.com → Access Key (aanvragen gaan naar jouw mailbox)
 };
