@@ -50,3 +50,7 @@ De workflow in `.github/workflows/pages.yml` publiceert de site bij elke push na
 ## Echte achterkant
 
 Zie [SETUP.md](SETUP.md): Supabase (database en inloggen) en Web3Forms (e-mail), ingesteld via `config.js`. Zonder instellingen draait de site als demo.
+
+## Gidsen en blogs voor Google
+
+Losse pagina's in `gids/` plus `sitemap.xml` en `robots.txt` worden gemaakt met `node scripts/build-gidsen.mjs`. Tekst staat in `scripts/gidsen-inhoud.mjs`, het site-adres in `scripts/site-url.txt` (aanpassen bij een eigen domein, ook de canonical in `index.html`).

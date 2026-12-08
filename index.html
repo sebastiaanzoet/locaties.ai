@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>locaties.ai</title>
+<meta name="description" content="Vind in één zin de perfecte locatie voor je congres, meeting, event, feest, verjaardag of pop-up shop. Ruimte voor jouw plannen.">
+<link rel="canonical" href="https://sebastiaanzoet.github.io/locaties.ai/">
 <meta name="claude:search" content="Een zoekplatform voor eventlocaties met een AI-zoekbalk: je beschrijft in één zin wat je organiseert en krijgt de best passende locaties met een matchscore en uitleg. Je filtert op stad of Randstad, gasten en budget met een schuifbalk, leest reviews, vraagt een locatie aan of voegt je eigen locatie toe. Lijkt op een premium venue finder voor congressen, meetings, feesten en pop-up shops, in de huisstijl van locaties.ai: warm krijt, diep bosgroen en een kleiaccent, met lichte daglichtbeelden.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -52,6 +54,7 @@ h3{font-size:18px;font-weight:700}
 #proof.show{transform:none;opacity:1;pointer-events:auto}#proof a{display:flex;gap:12px;align-items:center;color:#234A3D;text-decoration:none;font-size:14px;line-height:1.35}#proof i{flex:none;width:38px;height:38px;border-radius:50%;color:#F7F3E9;display:grid;place-items:center;font:700 15px Manrope,sans-serif;font-style:normal}#proof small{display:block;color:#5c6f66;font-size:12.5px;margin-top:2px}#proof button{flex:none;border:0;background:none;color:#5c6f66;font-size:20px;width:32px;height:32px;border-radius:50%}#proof button:hover{background:#D9E1D2}
 @media (prefers-reduced-motion:reduce){#proof{transition:opacity .3s;transform:none}}
 @media (max-width:760px){.gtips,.glinks{grid-template-columns:1fr}#proof{left:12px;right:12px;bottom:12px;max-width:none}}
+.samplenote{background:var(--salie);color:#234A3D;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14.5px}.samplenote b{display:block;font-family:Manrope,sans-serif}
 .linkbtn{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .feed{display:grid;margin-top:6px}.feed a{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3ddcf;color:#234A3D;text-decoration:none;font-size:14.5px;line-height:1.35}.feed a:hover strong:last-of-type{text-decoration:underline}.feed i{flex:none;width:36px;height:36px;border-radius:50%;color:#F7F3E9;display:grid;place-items:center;font:700 15px Manrope,sans-serif}.feed small{display:block;color:#5c6f66;font-size:12.5px;margin-top:2px}.photo .trust{margin-left:auto;font:600 12.5px Inter,sans-serif;color:#234A3D;background:#D9E1D2;border-radius:99px;padding:4px 10px;white-space:nowrap}.photo .all{display:block;border-top:1px solid #e3ddcf;padding:12px 0 4px;font-weight:700;color:#234A3D;text-decoration:none}.photo .all:hover{text-decoration:underline}.pop{display:grid;margin-top:6px}.pop button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border:0;border-top:1px solid #e3ddcf;background:none;color:#234A3D;font-weight:600;font-size:15px;text-align:left;padding:4px 2px}.pop button:hover{color:#a9553a}.pop button span{font-size:13px;font-weight:700;color:#a9553a;white-space:nowrap}.photo figcaption .hd{display:flex;gap:10px;align-items:center}
 .photo figcaption b{font:400 19px/1.2 Lora,Georgia,serif;display:block}.photo figcaption small{font:600 13px Inter,sans-serif;color:#a9553a}
@@ -230,11 +233,11 @@ input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0
 <body>
 <header class="top" id="top"><div class="wrap">
  <a class="logo" href="#zoeken" id="logo"><b>locaties<span>.ai</span></b></a>
- <nav class="nav"><a href="#zoeken" id="n-zoeken">Zoeken</a><a href="#gids" id="n-gids">Gidsen</a><a href="#aanbieden" id="n-beheer" class="cta">Voeg je locatie toe</a></nav>
+ <nav class="nav"><a href="#zoeken" id="n-zoeken">Zoeken</a><a href="gids/" id="n-gids">Gidsen</a><a href="#aanbieden" id="n-beheer" class="cta">Voeg je locatie toe</a></nav>
 </div></header>
 <div id="view"><p class="wrap" style="padding-block:120px 40px">Locaties laden…</p></div>
 <footer><div class="wrap"><div><a class="logo" href="#zoeken" id="flogo"><b>locaties<span>.ai</span></b></a><span class="tl">Ruimte voor jouw plannen.</span></div>
- <nav aria-label="Voettekst"><a href="#zoeken">Zoek een plek</a><a href="#alle">Alle locaties</a><a href="#reviews">Reviews</a><a href="#gids">Gidsen</a><a href="#aanbieden">Voeg je locatie toe</a></nav>
+ <nav aria-label="Voettekst"><a href="#zoeken">Zoek een plek</a><a href="#alle">Alle locaties</a><a href="#reviews">Reviews</a><a href="gids/">Gidsen</a><a href="#aanbieden">Voeg je locatie toe</a></nav>
  <div style="font-size:13px" id="demo-note">Demo · voorbeeldlocaties en voorbeeldreviews zijn verzonnen.</div></div></footer>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Ongedaan maken</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -507,7 +510,7 @@ function renderMatches(){
  ${rest.length?`<div class="more">${rest.map(([m,v])=>card(v,m)).join('')}</div>`:''}</div>`;
 }
 function card(v,m){
- return `<a class="card" href="#l-${esc(v.id)}"><div class="pic" style="background-image:url('${cover(v)}')"><span class="tp">${esc(v.type)}</span>${m?`<span class="pct">${m.score}% match</span>`:''}</div>
+ return `<a class="card" href="#l-${esc(v.id)}"><div class="pic" style="background-image:url('${cover(v)}')"><span class="tp">${v.sample?'Voorbeeld · ':''}${esc(v.type)}</span>${m?`<span class="pct">${m.score}% match</span>`:''}</div>
   <div class="body"><h3>${esc(v.name)}</h3><div class="place">${esc(v.city)}${(()=>{const st=stars(v);return st.avg?` · <span class="stars">${starStr(st.avg)}</span>${st.n?` (${st.n})`:''}`:''})()}</div>
   ${m?`<div class="note">${esc(m.why)}</div>`:''}
   <div class="facts"><span><b>${maxCap(v)}</b> pers.</span><span><b>${eur(v.price)}</b> ${v.price?esc(v.priceUnit):''}</span></div>
@@ -558,7 +561,7 @@ function viewGuide(slug){
  else{const[,name,ev,txt,tp]=t;label=name;h1=`${esc(name)} <span class="lora">huren</span>`;intro=txt;list=venues.filter(v=>v.suits.includes(ev));
   chips=GCITY.map(g=>`<button class="chip" type="button" data-go="${esc(ev)}|${esc(g[0])}">${esc(name)} in ${esc(g[1])}</button>`).join('');
   setMeta(`${name} huren · locaties.ai`,txt);$('#view').innerHTML=page(tp)}
- function page(tp){return `<section class="band ghero"><div class="wrap"><p class="kicker"><a href="#gids">Gidsen</a> · ${esc(label)}</p><h1>${h1}</h1><p class="lead">${esc(intro)}</p></div></section>
+ function page(tp){return `<section class="band ghero"><div class="wrap"><p class="kicker"><a href="gids/">Gidsen</a> · ${esc(label)} · <a href="gids/${c?'locatie-huren-'+c[0].replace(' ','-'):t[0]+'-huren'}/">Lees de hele gids</a></p><h1>${h1}</h1><p class="lead">${esc(intro)}</p></div></section>
  <section class="band"><div class="wrap"><h2>Waar let je <span class="lora">op?</span></h2>${tips(tp)}</div></section>
  <section class="band"><div class="wrap"><div class="mhead"><h2>${list.length} ${list.length===1?'plek':'plekken'} <span class="lora">om te bekijken</span></h2><a href="#alle" class="btn">Alle locaties</a></div>${list.length?`<div class="cards">${list.map(v=>card(v)).join('')}</div>`:`<p class="lead">Hier staan nog geen locaties. <a href="#aanbieden">Heb jij er een? Voeg je locatie toe.</a></p>`}
  <h3 class="gsub">Direct zoeken</h3><div class="gchips">${chips}</div></div></section>${more}`}
@@ -674,8 +677,8 @@ function viewDetail(v){
     <p><button class="btn" type="submit">Plaats review</button></p></form></div>
   <div class="sec"><h3>Ligging</h3><p>${esc(v.address)} · <a href="https://www.google.com/maps/dir/?api=1&destination=${v.lat},${v.lng}" target="_blank" rel="noopener">Route plannen</a></p><div class="mini"><div class="lmap" id="dm"></div></div></div>
  </article>
- <aside class="ask"><h3>Vraag deze locatie aan</h3><p class="note">Vrijblijvend: de locatie neemt contact met je op over beschikbaarheid en prijs.</p>
-  <form id="rf">
+ <aside class="ask">${v.sample?`<div class="samplenote"><b>Voorbeeldlocatie</b> Deze plek laat zien hoe locaties.ai werkt. Hij bestaat niet echt en is${LIVE?'':' nog'} niet te boeken.</div>`:''}<h3>Vraag deze locatie aan</h3><p class="note">Vrijblijvend: de locatie neemt contact met je op over beschikbaarheid en prijs.</p>
+  <form id="rf"${v.sample&&LIVE?' hidden':''}>
    <label class="f" for="r-ev">Soort bijeenkomst</label><select id="r-ev">${v.suits.map(e=>`<option ${(c.ev||S.ev)===e?'selected':''}>${e}</option>`).join('')}</select>
    <div class="two"><div><label class="f" for="r-d">Datum</label><input type="date" id="r-d" min="${today()}" required></div>
    <div><label class="f" for="r-p">Gasten</label><input type="number" id="r-p" min="1" max="${maxCap(v)||''}" value="${c.guests&&c.guests<=maxCap(v)?+c.guests:''}" required></div></div>
@@ -773,7 +776,7 @@ function clean(x){
  const b=blank();const cap={};SETUPS.forEach(s=>{if(+x.cap?.[s[0]])cap[s[0]]=+x.cap[s[0]]});
  return {...b,id:String(x.id||b.id),name:String(x.name),city:String(x.city||''),address:String(x.address||''),lat:x.lat,lng:x.lng,type:TYPES.includes(x.type)?x.type:'Bijzonder',featured:!!x.featured,
   suits:(x.suits||[]).filter(s=>EVENTS.some(e=>e[0]===s)),cap,price:+x.price||0,priceUnit:String(x.priceUnit||''),fac:(x.fac||[]).filter(f=>FAC.includes(f)),desc:String(x.desc||''),
-  rating:Math.max(0,Math.min(5,+x.rating||0)),email:String(x.email||''),phone:String(x.phone||''),avail:String(x.avail||''),photos:(x.photos||[]).filter(okImg),created:+x.created||Date.now()};
+  rating:Math.max(0,Math.min(5,+x.rating||0)),email:String(x.email||''),phone:String(x.phone||''),avail:String(x.avail||''),sample:!!x.sample||SAMPLE.some(y=>y.name===x.name&&y.address===x.address),photos:(x.photos||[]).filter(okImg),created:+x.created||Date.now()};
 }
 async function importJSON(t){
  let d;try{d=JSON.parse(t)}catch(e){return 'Dat is geen geldige JSON.'}
