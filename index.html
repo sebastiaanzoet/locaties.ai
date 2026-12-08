@@ -698,7 +698,7 @@ function viewAdmin(){
  if(LIVE&&!me)return viewLogin();
  const nNew=requests.filter(r=>r.status==='Nieuw').length;
  if(S.adm==='new'&&!S.editing)S.editing=blank();
- $('#view').innerHTML=`<div class="wrap adm"><h1>Voeg je locatie toe</h1><p class="lead" style="color:var(--mute);max-width:56ch;margin:10px 0 0">Verhuur je ruimte via locaties.ai. Vul in wat je biedt; ${LIVE&&!isAdm?'we bekijken je locatie en zetten hem dan online':'je locatie staat meteen online'}. Aanvragen komen hier binnen.</p>${LIVE?`<p class="note">Ingelogd als ${esc(me.email)}${isAdm?' · beheerder':''} · <button class="linkbtn" id="logout" type="button">Uitloggen</button></p>`:''}
+ $('#view').innerHTML=`<div class="wrap adm"><h1>${LIVE&&isAdm?'Beheer':'Voeg je locatie toe'}</h1><p class="lead" style="color:var(--mute);max-width:56ch;margin:10px 0 0">Verhuur je ruimte via locaties.ai. Vul in wat je biedt; ${LIVE&&!isAdm?'we bekijken je locatie en zetten hem dan online':'je locatie staat meteen online'}. Aanvragen komen hier binnen.</p>${LIVE?`<p class="note">Ingelogd als ${esc(me.email)}${isAdm?' · beheerder':''} · <button class="linkbtn" id="logout" type="button">Uitloggen</button></p>`:''}
   <div class="tabs"><button class="btn ${S.adm==='new'?'pri':''}" data-adm="new">Nieuwe locatie</button><button class="btn ${S.adm==='loc'?'pri':''}" data-adm="loc">Mijn locaties (${myV().length})</button><button class="btn ${S.adm==='req'?'pri':''}" data-adm="req">Aanvragen${nNew?` (${nNew} nieuw)`:''}</button><button class="btn ${S.adm==='data'?'pri':''}" data-adm="data">Back-up</button></div>
   <div id="adm"></div></div>`;
  if(S.editing)return editForm(S.editing);
@@ -770,7 +770,7 @@ function route(){
  const h=location.hash.slice(1),adm=h==='aanbieden'||h==='beheer';
  if(!h.startsWith('gids'))setMeta('locaties.ai · Ruimte voor jouw plannen','Vind in één zin de perfecte locatie voor je congres, meeting, event, feest, verjaardag of pop-up shop.');proofToggle(adm);
  if(rmap){rmap.remove();rmap=null}
- const gd=h.startsWith('gids');$('#n-zoeken').classList.toggle('on',!adm&&!gd);$('#n-gids').classList.toggle('on',gd);$('#n-beheer').classList.toggle('on',adm);
+ const gd=h.startsWith('gids');$('#n-beheer').textContent=LIVE&&me?(isAdm?'Beheer':'Mijn locaties'):'Voeg je locatie toe';if(LIVE&&me&&!S.admSeen&&adm){S.admSeen=true;S.adm=isAdm?'req':'loc';S.editing=null}$('#n-zoeken').classList.toggle('on',!adm&&!gd);$('#n-gids').classList.toggle('on',gd);$('#n-beheer').classList.toggle('on',adm);
  if(h==='gids'||h.startsWith('gids-')){viewGuide(h.slice(5));window.scrollTo(0,0)}
  else if(h.startsWith('l-')){viewDetail(venues.find(v=>v.id===h.slice(2)));window.scrollTo(0,0)}
  else if(adm){viewAdmin();window.scrollTo(0,0)}
