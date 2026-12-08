@@ -17,8 +17,8 @@ Met twee gratis accounts wordt hij echt:
    insert into admins (email) values ('jouw@email.nl');
    ```
 6. Ga naar **Authentication → URL Configuration**:
-   - **Site URL:** `https://sebastiaanzoet.github.io/locaties.ai/`
-   - Bij **Redirect URLs** voeg je toe: `https://sebastiaanzoet.github.io/locaties.ai/**`
+   - **Site URL:** `https://locaties.ai/`
+   - Bij **Redirect URLs** voeg je toe: `https://locaties.ai/**`
 7. Ga naar **Project Settings → API Keys** (of **API**). Kopieer twee dingen:
    - de **Project URL** (begint met `https://` en eindigt op `.supabase.co`)
    - de **publishable key** of **anon public key**

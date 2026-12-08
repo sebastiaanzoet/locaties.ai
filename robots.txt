@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://sebastiaanzoet.github.io/locaties.ai/sitemap.xml
+Sitemap: https://locaties.ai/sitemap.xml
