@@ -346,6 +346,12 @@ let sb=null,me=null,isAdm=false,feedReq=[];const known=new Set();
 async function sbInit(){
  await new Promise((res,rej)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';x.onload=res;x.onerror=rej;document.head.appendChild(x)});
  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+ // Terugkomst van de inloglink: ?code=… (ook als het per ongeluk achter de # staat) of een foutmelding.
+ const all=location.search+'&'+location.hash.replace(/^#/,''),P=new URLSearchParams(all.replace(/^\?/,''));
+ const code=P.get('code'),err=P.get('error_description');
+ if(code){const {data}=await sb.auth.getSession();if(!data.session){const r=await sb.auth.exchangeCodeForSession(code);if(r.error)window.__loginErr=r.error.message}}
+ if(err)window.__loginErr=err;
+ if(code||err||P.get('access_token')){let back='';try{back=localStorage.getItem('lai-after-login')?'#aanbieden':'';localStorage.removeItem('lai-after-login')}catch(_){}history.replaceState(null,'',location.pathname+back)}
  await whoami();
 }
 async function whoami(){const {data}=await sb.auth.getSession();me=data.session?.user||null;isAdm=false;if(me){const r=await sb.rpc('is_admin');isAdm=!!r.data}}
@@ -791,7 +797,8 @@ function proofStart(){
 const V=$('#view');
 V.addEventListener('submit',async e=>{
  if(e.target.id==='lf'){e.preventDefault();const em=$('#l-e').value.trim(),b=e.submitter;b.disabled=true;
-  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname+'#aanbieden'}});b.disabled=false;
+  try{localStorage.setItem('lai-after-login','1')}catch(_){}
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname}});b.disabled=false;
   $('#lmsg').textContent=error?'Dat lukte niet: '+error.message:'Check je mail en klik op de link. Open hem in deze browser.';return}
  if(e.target.id==='aif'){e.preventDefault();const q=$('#aiq').value.trim();if(!q)return $('#aiq').focus();S.q=q;aiCtl?.abort();runSearch(q)}
  if(e.target.id==='mf'){e.preventDefault();S.q='';aiCtl?.abort();const city=$('#m-c').value.trim().toLowerCase();
@@ -864,6 +871,7 @@ async function loadData(){
   try{await sbInit();await loadData()}catch(e){console.warn(e);$('#view').innerHTML='<p class="wrap" style="padding-block:120px 40px">De locaties konden niet worden geladen. Ververs de pagina.</p>';return}
   sb.auth.onAuthStateChange(async ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){await loadData();route()}});
   $('#demo-note')?.remove();
+  if(window.__loginErr)setTimeout(()=>toast('Inloggen lukte niet: '+window.__loginErr+' Vraag een nieuwe link aan.'),300);
  }else{
  db=await idb();
   venues=((await all('venues'))||[]).map(clean).filter(Boolean);requests=(await all('requests'))||[];const img=x=>typeof x==='string'&&x.startsWith('data:image/')?x:null;
