@@ -678,7 +678,7 @@ function viewDetail(v){
   requests.push(q);
   notify(`Nieuwe aanvraag: ${q.venueName}`,{Locatie:q.venueName,'Soort bijeenkomst':q.ev,Datum:q.date,Gasten:q.people,Naam:q.name,'E-mail':q.email,Telefoon:q.phone,Bericht:q.msg},q.email);
   $('#rf').hidden=true;
-  $('#rok').innerHTML=`<div class="ok"><b>Bedankt, ${esc(q.name)}.</b><br>Je aanvraag voor ${esc(q.ev.toLowerCase())} op ${new Date(q.date+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})} met ${q.people} gasten is opgeslagen.${LIVE?'<p class="note">We nemen zo snel mogelijk contact met je op via e-mail.</p>':`<p class="note">Demo: aanvragen worden nog niet gemaild. Je vindt ze onder Voeg je locatie toe → Aanvragen.</p>`}</div>`;
+  $('#rok').innerHTML=`<div class="ok"><b>Bedankt, ${esc(q.name)}.</b><br>Je aanvraag voor ${esc(q.ev.toLowerCase())} op ${new Date(q.date+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})} met ${q.people} gasten is opgeslagen.${LIVE||CFG.web3formsKey?'<p class="note">We nemen zo snel mogelijk contact met je op via e-mail.</p>':`<p class="note">Demo: aanvragen worden nog niet gemaild. Je vindt ze onder Voeg je locatie toe → Aanvragen.</p>`}</div>`;
  });
  $('#revf').addEventListener('submit',async e=>{
   e.preventDefault();
