@@ -55,6 +55,7 @@ h3{font-size:18px;font-weight:700}
 @media (prefers-reduced-motion:reduce){#proof{transition:opacity .3s;transform:none}}
 @media (max-width:760px){.gtips,.glinks{grid-template-columns:1fr}#proof{left:12px;right:12px;bottom:12px;max-width:none}}
 .samplenote{background:var(--salie);color:#234A3D;border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14.5px}.samplenote b{display:block;font-family:Manrope,sans-serif}
+.tag.smp{font-size:11.5px;padding:2px 8px;opacity:.9}
 .feebox{background:var(--salie);color:#234A3D;border-radius:16px;padding:14px 18px;margin:16px 0;max-width:62ch}.feebox a{color:inherit}
 .req{color:#a9553a;font-weight:700;margin-left:2px}.fh{font:700 19px Manrope,sans-serif;margin:26px 0 4px;padding-top:14px;border-top:1px solid var(--line)}.room{border:1px solid var(--line);border-radius:16px;padding:6px 16px 14px;margin:12px 0}.room legend{font:700 15px Manrope,sans-serif;padding:0 6px}.err{color:#a8483a;font-weight:600;min-height:1em}
 .linkbtn{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
@@ -403,7 +404,15 @@ const SAMPLE=[
  {name:"Boerderij De Linde",city:"Oosterbeek",address:"Lindeweg 21, Oosterbeek",lat:51.9880,lng:5.8400,type:"Buitenlocatie",featured:true,suits:["Feest","Verjaardag","Event"],cap:{diner:150,receptie:300},price:1250,priceUnit:"per avond",fac:["Catering","Geluid","Parkeren","Buitenruimte","Eigen bar"],desc:"Gerestaureerde schuur met erf en boomgaard. Lange tafels binnen, vuurkorven en een foodtruckplek buiten. Muziek mag tot 01.00 uur.",rating:4,email:"feest@voorbeeld.nl",phone:"026 333 44 55",avail:"Vrijdag en zaterdag tot oktober vaak geboekt."},
  {name:"Studio Noord",city:"Eindhoven",address:"Strijpkade 5, Eindhoven",lat:51.4495,lng:5.4560,type:"Studio",suits:["Meeting","Pop-up shop","Event"],cap:{theater:80,cabaret:40,carre:24,receptie:120},price:495,priceUnit:"per dagdeel",fac:["Beamer en scherm","Geluid","Wifi","Goed met OV","Daglicht"],desc:"Witte studio met betonvloer en een daglichtkoepel. Ook te gebruiken voor fotoshoots, workshops en kleine lanceringen.",rating:3,email:"studio@voorbeeld.nl",phone:"040 444 11 22",avail:"Meestal op korte termijn beschikbaar."},
  {name:"Bovenzaal Oost",city:"Amsterdam",address:"Linnaeusstraat 90, Amsterdam",lat:52.3600,lng:4.9260,type:"Restaurant of café",featured:true,suits:["Verjaardag","Feest","Meeting"],cap:{diner:60,receptie:100,carre:20},price:0,priceUnit:"",fac:["Catering","Geluid","Wifi","Goed met OV","Eigen bar","Garderobe"],desc:"Bovenzaal van een buurtcafé met eigen bar en balkon. Geen zaalhuur bij een minimale besteding aan eten en drinken.",rating:4,email:"zaal@voorbeeld.nl",phone:"020 987 65 43",avail:"Zondag t/m donderdag het makkelijkst."},
- {name:"Loft Zuidas",city:"Amsterdam",address:"Mahlerplein 2, Amsterdam",lat:52.3390,lng:4.8730,type:"Kantoor",suits:["Meeting","Congres"],cap:{carre:24,cabaret:50,theater:120,receptie:150},price:1100,priceUnit:"per dag",fac:["Catering","Beamer en scherm","Geluid","Wifi","Parkeren","Goed met OV","Rolstoeltoegankelijk","Daglicht"],desc:"Lichte bovenverdieping met uitzicht over de stad, vier vergaderkamers en een zaal voor 120 personen. Vijf minuten lopen van het station.",rating:4,email:"meet@voorbeeld.nl",phone:"020 300 20 10",avail:"Ruim beschikbaar, ook voor terugkerende boekingen."}
+ {name:"Loft Zuidas",city:"Amsterdam",address:"Mahlerplein 2, Amsterdam",lat:52.3390,lng:4.8730,type:"Kantoor",suits:["Meeting","Congres"],cap:{carre:24,cabaret:50,theater:120,receptie:150},price:1100,priceUnit:"per dag",fac:["Catering","Beamer en scherm","Geluid","Wifi","Parkeren","Goed met OV","Rolstoeltoegankelijk","Daglicht"],desc:"Lichte bovenverdieping met uitzicht over de stad, vier vergaderkamers en een zaal voor 120 personen. Vijf minuten lopen van het station.",rating:4,email:"meet@voorbeeld.nl",phone:"020 300 20 10",avail:"Ruim beschikbaar, ook voor terugkerende boekingen."},
+ {name:"Het Koetshuis",city:"Utrecht",address:"Voorbeeldlaan 14, Utrecht",lat:52.0985,lng:5.1060,type:"Villa of landgoed",suits:["Meeting","Verjaardag","Feest"],rooms:[{name:"Koetsenzaal",m2:140,cap:{carre:30,theater:80,receptie:150,diner:90}},{name:"Tuinkamer",m2:45,cap:{carre:14,diner:20}}],price:950,priceUnit:"per dagdeel",fac:["Catering","Beamer en scherm","Wifi","Parkeren","Buitenruimte","Daglicht","Goed met OV"],desc:"Oud koetshuis met een grote zaal onder houten balken en een tuinkamer die uitkijkt op de boomgaard. Tien minuten fietsen van het station. Fijn voor heidagen en diners.",rating:5,email:"info@voorbeeld.nl",phone:"030 000 00 01",avail:"Doordeweeks en op zaterdag."},
+ {name:"Kade 41",city:"Rotterdam",address:"Voorbeeldkade 41, Rotterdam",lat:51.9060,lng:4.4870,type:"Industrieel",suits:["Congres","Event","Feest"],rooms:[{name:"Grote hal",m2:900,cap:{theater:500,receptie:900,diner:400}},{name:"Kraanzaal",m2:220,cap:{theater:150,cabaret:90,receptie:220}},{name:"Dakkamer",m2:80,cap:{carre:24,receptie:60}}],price:3400,priceUnit:"per dag",fac:["Catering","Beamer en scherm","Geluid","Podium","Wifi","Goed met OV","Rolstoeltoegankelijk","Eigen bar","Garderobe"],desc:"Voormalige havenloods aan de Maas met drie ruimtes: een grote hal voor congressen en feesten, een kraanzaal voor workshops en een dakkamer met uitzicht.",rating:4,email:"events@voorbeeld.nl",phone:"010 000 00 02",avail:"Vrijdag en zaterdag snel vol."},
+ {name:"Winkel aan de Plaats",city:"Den Haag",address:"Voorbeeldplaats 7, Den Haag",lat:52.0790,lng:4.3110,type:"Bijzonder",suits:["Pop-up shop","Event"],rooms:[{name:"Winkelruimte",m2:110,cap:{receptie:80}}],price:450,priceUnit:"per dag",fac:["Wifi","Goed met OV","Daglicht","Rolstoeltoegankelijk"],desc:"Lichte winkelruimte met twee grote etalages op een drukke hoek in het centrum. Kale witte wanden, rekken te huur. Vanaf één dag.",rating:4,email:"info@voorbeeld.nl",phone:"070 000 00 03",avail:"Per dag of per week."},
+ {name:"De Zaagmolen",city:"Haarlem",address:"Voorbeeldpad 3, Haarlem",lat:52.3880,lng:4.6500,type:"Bijzonder",suits:["Verjaardag","Feest","Meeting"],rooms:[{name:"Molenzaal",m2:160,cap:{receptie:140,diner:90,theater:100}},{name:"Kamer aan het water",m2:40,cap:{carre:16,diner:18}}],price:1200,priceUnit:"per avond",fac:["Catering","Eigen bar","Buitenruimte","Wifi","Daglicht"],desc:"Gerestaureerde molen aan het Spaarne met een terras aan het water. Een plek voor verjaardagen, diners en borrels met karakter.",rating:5,email:"info@voorbeeld.nl",phone:"023 000 00 04",avail:"Hele jaar, terras van april tot oktober."},
+ {name:"Studio Licht",city:"Amsterdam",address:"Voorbeeldstraat 120, Amsterdam",lat:52.3780,lng:4.8790,type:"Studio",suits:["Pop-up shop","Event","Meeting"],rooms:[{name:"Studio",m2:180,cap:{theater:90,receptie:150,carre:24}}],price:780,priceUnit:"per dag",fac:["Wifi","Daglicht","Beamer en scherm","Goed met OV","Geluid"],desc:"Witte fotostudio met een glazen dak en een grote roldeur naar de straat. Leeg op te leveren voor pop-ups, presentaties en shoots.",rating:4,email:"info@voorbeeld.nl",phone:"020 000 00 05",avail:"Doordeweeks; weekend op aanvraag."},
+ {name:"Landgoed Hoge Veld",city:"Amersfoort",address:"Voorbeeldweg 2, Amersfoort",lat:52.1450,lng:5.4100,type:"Villa of landgoed",featured:true,suits:["Congres","Meeting","Feest"],rooms:[{name:"Orangerie",m2:300,cap:{theater:200,diner:160,receptie:280}},{name:"Bibliotheek",m2:70,cap:{carre:22,theater:40}},{name:"Salon",m2:55,cap:{carre:16,diner:24}}],price:2200,priceUnit:"per dag",fac:["Catering","Beamer en scherm","Geluid","Wifi","Parkeren","Buitenruimte","Daglicht","Garderobe"],desc:"Landgoed in het bos met een orangerie voor congressen en diners, en twee kleinere zalen voor workshops. Ruim gratis parkeren.",rating:5,email:"info@voorbeeld.nl",phone:"033 000 00 06",avail:"Hele jaar."},
+ {name:"Lab 7",city:"Eindhoven",address:"Voorbeeldplein 7, Eindhoven",lat:51.4470,lng:5.4520,type:"Industrieel",suits:["Congres","Event","Meeting"],rooms:[{name:"Demohal",m2:600,cap:{theater:350,receptie:500,cabaret:200}},{name:"Lab A",m2:60,cap:{carre:20,theater:40}},{name:"Lab B",m2:60,cap:{carre:20,theater:40}}],price:2600,priceUnit:"per dag",fac:["Beamer en scherm","Geluid","Podium","Wifi","Parkeren","Goed met OV","Rolstoeltoegankelijk","Catering"],desc:"Voormalig fabriekslab met een demohal voor lanceringen en twee labs voor break-outs. Krachtstroom en snelle wifi aanwezig.",rating:4,email:"info@voorbeeld.nl",phone:"040 000 00 07",avail:"Doordeweeks."},
+ {name:"Café De Kruimel",city:"Utrecht",address:"Voorbeeldsingel 18, Utrecht",lat:52.0880,lng:5.1240,type:"Restaurant of café",suits:["Verjaardag","Feest"],rooms:[{name:"Achterzaal",m2:75,cap:{receptie:70,diner:45}}],price:0,priceMode:"besteding",priceUnit:"minimale besteding",fac:["Catering","Eigen bar","Goed met OV","Garderobe"],desc:"Gezellige achterzaal van een buurtcafé aan de singel. Geen zaalhuur, alleen een minimale besteding. Eigen playlist mag mee.",rating:4,email:"info@voorbeeld.nl",phone:"030 000 00 08",avail:"Avonden, behalve op vrijdag."}
 ];
 
 let venues=[],requests=[],reviews=[],lastDel=null,sample=null,aiCtl=null,MAXB=3000;
@@ -413,6 +422,16 @@ const SAMPLE_REV=[["v1","Marloes","Congres",5,"Ruim 400 gasten en toch voelde he
  ["v3","Aylin","Pop-up shop",5,"Twee weken pop-up met onze sneakers. De etalage trekt echt mensen naar binnen, en het was snel geregeld."],
  ["v2","Joost","Meeting",4,"Fijne heidag met ons team van twintig. Rustig, goede koffie en tussendoor even het bos in. De beamer moesten we zelf aansluiten."],
  ["v4","Thomas","Congres",4,"Ons hybride congres liep vlekkeloos: de techniek stond klaar. In de pauze werd het wel druk bij de garderobe."],
+ ["v9","Esther","Meeting",5,"Onze heidag in de koetsenzaal was precies wat we zochten: rustig, veel licht en een lunch uit eigen tuin."],
+ ["v10","Daan","Congres",4,"Grote hal, goede techniek en een fijne kraanzaal voor de workshops. De garderobe was wel krap bij de start."],
+ ["v11","Lotte","Pop-up shop",5,"Een week pop-up met onze keramiek. Door de twee etalages liepen er veel mensen spontaan binnen."],
+ ["v12","Ruben","Verjaardag",5,"Mijn vijftigste in de molen, met een diner aan het water. Gasten praten er nog over."],
+ ["v13","Ilse","Event",4,"Mooie lichte studio voor onze lancering. Wel zelf meubels regelen, maar dat stond duidelijk in de omschrijving."],
+ ["v14","Martijn","Congres",5,"Ons jaarcongres in de orangerie liep op rolletjes. Iedereen kon gewoon parkeren en de catering was top."],
+ ["v15","Yara","Event",4,"Productdemo voor 300 man in de demohal. Techniek en stroom waren goed geregeld."],
+ ["v16","Kevin","Feest",4,"Fijne achterzaal voor een feestje met vijftig vrienden. Geen zaalhuur, dus goed te betalen."],
+ ["v6","Femke","Meeting",4,"Creatieve brainstorm in de studio. Fijn licht en goede koffie."],
+ ["v8","Joris","Meeting",5,"Strak kantoor met alles erop en eraan, vlak bij het station. Perfect voor een directieoverleg."],
  ["v7","Noor","Feest",4,"Gezellige bovenzaal voor een borrel met zeventig man. Geen zaalhuur, alleen een minimale besteding: fijn voor ons budget."]];
 const revOf=v=>reviews.filter(r=>r.venue===v.id);
 function stars(v){const rs=revOf(v);if(rs.length){const a=rs.reduce((t,r)=>t+r.rating,0)/rs.length;return{avg:Math.round(a*10)/10,n:rs.length}}return{avg:v.rating||0,n:0}}
@@ -538,7 +557,7 @@ function card(v,m){
 
 /* ---------- startpagina ---------- */
 // Sociale bewijskracht: echte aanvragen eerst. Voorbeelden zijn altijd gelabeld en gaan uit met SHOW_SAMPLE_PROOF=false.
-const SHOW_SAMPLE_PROOF=!LIVE;
+const SHOW_SAMPLE_PROOF=!LIVE||!!CFG.showSamples;
 const SAMPLE_BOOK=[["Jolanda","een bedrijfsuitje","v5",12],["Rik","een productlancering","v1",47],["Fatima","een heidag","v2",130],["Mark","een congres","v4",190],["Lotte","een pop-up shop","v3",260],["Daan","een verjaardag","v7",400]];
 const agoStr=m=>m<60?`${m} min geleden`:m<1440?`${Math.round(m/60)} uur geleden`:`${Math.round(m/1440)} dagen geleden`;
 function proofItems(n){
@@ -640,7 +659,7 @@ const avatar=r=>r.avatar?`<span class="av" style="background-image:url('${r.avat
 function revCard(r,link){
  const v=venues.find(x=>x.id===r.venue),pic=r.photo||(v&&cover(v));
  return `<${link&&v?`a href="#l-${esc(v.id)}"`:'div'} class="rev">${pic?`<div class="rp" style="background-image:url('${pic}')">${avatar(r)}</div>`:''}<div class="rb"><span class="stars" aria-label="${r.rating} van 5">${starStr(r.rating)}</span><q>${esc(r.text)}</q>
-  <div class="who">${pic?'':avatar(r)}<span><b>${esc(r.name)}</b> · ${esc(r.ev)}${link&&v?` bij ${esc(v.name)}`:''}</span> ${r.sample?'<span class="tag">Voorbeeldreview</span>':''}${r.photo?'<span class="tag">Eigen foto</span>':''}</div></div></${link&&v?'a':'div'}>`;
+  <div class="who">${pic?'':avatar(r)}<span><b>${esc(r.name)}</b> · ${esc(r.ev)}${link&&v?` bij ${esc(v.name)}`:''}</span> ${r.sample?'<span class="tag smp">Voorbeeld</span>':''}${r.photo?'<span class="tag">Eigen foto</span>':''}</div></div></${link&&v?'a':'div'}>`;
 }
 function results(){
  const c={ev:S.ev||null,city:S.where||null,guests:+S.guests||null,budget:S.budget,fac:[]};
@@ -687,7 +706,7 @@ function viewDetail(v){
   ${v.fac.length?`<div class="sec"><h3>Faciliteiten</h3><ul class="fac">${v.fac.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>`:''}
   ${v.avail?`<div class="sec"><h3>Beschikbaarheid</h3><p>${esc(v.avail)}</p></div>`:''}
   <div class="sec" id="rv"><h3>Reviews</h3>${(()=>{const rs=revOf(v).sort((a,b)=>b.created-a.created),st=stars(v);return rs.length?`<div class="avg"><b>${String(st.avg).replace('.',',')}</b><span class="stars">${starStr(st.avg)}</span><span class="note">${rs.length} ${rs.length===1?'review':'reviews'}</span></div><div class="rlist">${rs.map(r=>revCard(r)).join('')}</div>`:'<p class="note">Nog geen reviews voor deze locatie. Was je er al? Laat als eerste weten hoe het was.</p>'})()}
-   <form class="rform" id="revf"><h3 style="font-size:17px">Schrijf een review</h3>
+   <form class="rform" id="revf"${v.sample&&LIVE?' hidden':''}><h3 style="font-size:17px">Schrijf een review</h3>
     <div class="two"><div><label class="f" for="rv-n">Naam</label><input type="text" id="rv-n" required autocomplete="given-name"></div>
     <div><label class="f" for="rv-s">Beoordeling</label><select id="rv-s">${[5,4,3,2,1].map(n=>`<option value="${n}">${starStr(n)} ${['','Slecht','Matig','Goed','Heel goed','Uitstekend'][n]}</option>`).join('')}</select></div></div>
     <label class="f" for="rv-e">Wat organiseerde je?</label><select id="rv-e">${v.suits.map(e=>`<option>${e}</option>`).join('')}</select>
@@ -730,7 +749,7 @@ function viewDetail(v){
 }
 
 /* ---------- beheer ---------- */
-const myV=()=>LIVE&&!isAdm?venues.filter(v=>v._mine):venues;
+const myV=()=>LIVE&&!isAdm?venues.filter(v=>v._mine):venues.filter(v=>!v._virtual);
 function viewTerms(){
  setMeta('Voorwaarden voor aanbieders · locaties.ai','Aanmelden is gratis. Bij een boeking via locaties.ai betaal je '+FEE+'% commissie over het boekingsbedrag.');
  $('#view').innerHTML=`<div class="wrap adm" style="max-width:760px"><h1>Voorwaarden voor aanbieders</h1><p class="lead" style="color:var(--mute)">Kort en duidelijk: zo werkt verhuren via locaties.ai.</p>
@@ -967,6 +986,8 @@ async function loadData(){
  await whoami();known.clear();
  venues=(await all('venues')).map(x=>{const v=clean(x);if(v){v._pub=x._pub;v._mine=x._mine}return v}).filter(Boolean);
  requests=me?await all('requests'):[];reviews=cleanRev(await all('reviews'));
+ if(CFG.showSamples){const t=Date.now();SAMPLE.forEach((x,i)=>{const id='v'+(i+1);if(venues.some(v=>v.id===id||v.name===x.name))return;const v=clean({...x,id,created:t-i*1000});if(v){v.sample=true;v._pub=true;v._virtual=true;venues.push(v)}});
+  SAMPLE_REV.forEach(([vid,name,ev,rating,text],i)=>{if(!venues.some(v=>v.id===vid&&v.sample))return;if(reviews.some(r=>r.id==='r'+(i+1)))return;reviews.push({id:'r'+(i+1),venue:vid,name,ev,rating,text,created:t-(i+1)*3*86400000,sample:true})})}
  const f=await sb.rpc('public_feed');feedReq=(f.data||[]).map(r=>({...r,created:+r.created}));
  MAXB=Math.max(1000,Math.ceil(Math.max(0,...venues.map(v=>v.price||0))/250)*250);
 }
