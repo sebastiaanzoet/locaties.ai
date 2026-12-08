@@ -46,3 +46,7 @@ De workflow in `.github/workflows/pages.yml` publiceert de site bij elke push na
 
 - Gidspagina's per stad (`#gids-amsterdam`, …) en per soort ruimte (`#gids-vergaderlocatie`, …), overzicht op `#gids`.
 - De 'Net geboekt'-melding en het fotoblok tonen eerst echte aanvragen. Voorbeeldboekingen zijn altijd gelabeld als 'Voorbeeld' en zet je uit met `SHOW_SAMPLE_PROOF=false` in `index.html`.
+
+## Echte achterkant
+
+Zie [SETUP.md](SETUP.md): Supabase (database en inloggen) en Web3Forms (e-mail), ingesteld via `config.js`. Zonder instellingen draait de site als demo.

@@ -52,6 +52,7 @@ h3{font-size:18px;font-weight:700}
 #proof.show{transform:none;opacity:1;pointer-events:auto}#proof a{display:flex;gap:12px;align-items:center;color:#234A3D;text-decoration:none;font-size:14px;line-height:1.35}#proof i{flex:none;width:38px;height:38px;border-radius:50%;color:#F7F3E9;display:grid;place-items:center;font:700 15px Manrope,sans-serif;font-style:normal}#proof small{display:block;color:#5c6f66;font-size:12.5px;margin-top:2px}#proof button{flex:none;border:0;background:none;color:#5c6f66;font-size:20px;width:32px;height:32px;border-radius:50%}#proof button:hover{background:#D9E1D2}
 @media (prefers-reduced-motion:reduce){#proof{transition:opacity .3s;transform:none}}
 @media (max-width:760px){.gtips,.glinks{grid-template-columns:1fr}#proof{left:12px;right:12px;bottom:12px;max-width:none}}
+.linkbtn{border:0;background:none;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
 .feed{display:grid;margin-top:6px}.feed a{display:flex;gap:12px;align-items:center;padding:10px 0;border-top:1px solid #e3ddcf;color:#234A3D;text-decoration:none;font-size:14.5px;line-height:1.35}.feed a:hover strong:last-of-type{text-decoration:underline}.feed i{flex:none;width:36px;height:36px;border-radius:50%;color:#F7F3E9;display:grid;place-items:center;font:700 15px Manrope,sans-serif}.feed small{display:block;color:#5c6f66;font-size:12.5px;margin-top:2px}.photo .trust{margin-left:auto;font:600 12.5px Inter,sans-serif;color:#234A3D;background:#D9E1D2;border-radius:99px;padding:4px 10px;white-space:nowrap}.photo .all{display:block;border-top:1px solid #e3ddcf;padding:12px 0 4px;font-weight:700;color:#234A3D;text-decoration:none}.photo .all:hover{text-decoration:underline}.pop{display:grid;margin-top:6px}.pop button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;border:0;border-top:1px solid #e3ddcf;background:none;color:#234A3D;font-weight:600;font-size:15px;text-align:left;padding:4px 2px}.pop button:hover{color:#a9553a}.pop button span{font-size:13px;font-weight:700;color:#a9553a;white-space:nowrap}.photo figcaption .hd{display:flex;gap:10px;align-items:center}
 .photo figcaption b{font:400 19px/1.2 Lora,Georgia,serif;display:block}.photo figcaption small{font:600 13px Inter,sans-serif;color:#a9553a}
 .photo figcaption svg{width:26px;height:32px;flex:none}
@@ -234,9 +235,10 @@ input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0
 <div id="view"><p class="wrap" style="padding-block:120px 40px">Locaties laden…</p></div>
 <footer><div class="wrap"><div><a class="logo" href="#zoeken" id="flogo"><b>locaties<span>.ai</span></b></a><span class="tl">Ruimte voor jouw plannen.</span></div>
  <nav aria-label="Voettekst"><a href="#zoeken">Zoek een plek</a><a href="#alle">Alle locaties</a><a href="#reviews">Reviews</a><a href="#gids">Gidsen</a><a href="#aanbieden">Voeg je locatie toe</a></nav>
- <div style="font-size:13px">Demo · voorbeeldlocaties en voorbeeldreviews zijn verzonnen.</div></div></footer>
+ <div style="font-size:13px" id="demo-note">Demo · voorbeeldlocaties en voorbeeldreviews zijn verzonnen.</div></div></footer>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Ongedaan maken</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+<script src="config.js"></script>
 <script>
 {
 const EVENTS=[["Congres","#234A3D"],["Meeting","#5f8a78"],["Event","#C76C4D"],["Feest","#a8483a"],["Verjaardag","#d4a24c"],["Pop-up shop","#7d6b9a"]];
@@ -338,7 +340,34 @@ const cover=v=>v.photos?.[0]||(cache[v.id+v.type+v.name]??=scene(v));
 let db=null;
 const idb=()=>new Promise(res=>{try{const r=indexedDB.open('locaties-ai',2);r.onupgradeneeded=()=>{for(const n of ['venues','requests','reviews'])if(!r.result.objectStoreNames.contains(n))r.result.createObjectStore(n,{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}});
 const tx=(st,mode,fn)=>new Promise(res=>{if(!db)return res(null);try{const t=db.transaction(st,mode);const r=fn(t.objectStore(st));t.oncomplete=()=>res(r&&r.result);t.onerror=()=>res(null)}catch(e){res(null)}});
-const put=(st,x)=>tx(st,'readwrite',s=>s.put(x)),del=(st,id)=>tx(st,'readwrite',s=>s.delete(id)),all=st=>tx(st,'readonly',s=>s.getAll());
+/* Live: Supabase (config.js). Zonder config draait alles als demo in deze browser. */
+const CFG=window.LAI||{},LIVE=!!(CFG.supabaseUrl&&CFG.supabaseKey);
+let sb=null,me=null,isAdm=false,feedReq=[];const known=new Set();
+async function sbInit(){
+ await new Promise((res,rej)=>{const x=document.createElement('script');x.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js';x.onload=res;x.onerror=rej;document.head.appendChild(x)});
+ sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{flowType:'pkce',detectSessionInUrl:true,persistSession:true}});
+ await whoami();
+}
+async function whoami(){const {data}=await sb.auth.getSession();me=data.session?.user||null;isAdm=false;if(me){const r=await sb.rpc('is_admin');isAdm=!!r.data}}
+const strip=x=>{const y={...x};delete y._pub;delete y._mine;return y};
+async function rAll(st){
+ const {data,error}=await sb.from(st).select(st==='venues'?'id,data,published,owner':'id,data');
+ if(error){console.warn(st,error.message);return []}
+ return data.map(r=>{known.add(st+':'+r.id);return st==='venues'?{...r.data,id:r.id,_pub:r.published,_mine:!!me&&r.owner===me.id}:{...r.data,id:r.id}});
+}
+async function rPut(st,x){
+ const d=strip(x),k=st+':'+x.id;let res;
+ if(known.has(k))res=await sb.from(st).update({data:d}).eq('id',x.id);
+ else{const row={id:x.id,data:d};if(st==='requests')row.venue=x.venue;res=await sb.from(st).insert(row);if(!res.error)known.add(k)}
+ if(res.error){console.warn(res.error.message);return false}
+ return true;
+}
+async function rDel(st,id){const {error}=await sb.from(st).delete().eq('id',id);if(!error)known.delete(st+':'+id);return !error}
+const put=(st,x)=>LIVE?rPut(st,x):tx(st,'readwrite',s=>s.put(x)),del=(st,id)=>LIVE?rDel(st,id):tx(st,'readwrite',s=>s.delete(id)),all=st=>LIVE?rAll(st):tx(st,'readonly',s=>s.getAll());
+async function notify(subject,fields,replyto){
+ if(!CFG.web3formsKey)return false;
+ try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify({access_key:CFG.web3formsKey,subject,from_name:'locaties.ai',...(replyto?{replyto}:{}),...fields})});return r.ok}catch(e){return false}
+}
 
 const SAMPLE=[
  {name:"De Gieterij",city:"Amsterdam",address:"Werfkade 8, Amsterdam-Noord",lat:52.4005,lng:4.8935,type:"Industrieel",featured:true,suits:["Congres","Event","Feest","Pop-up shop"],cap:{theater:600,cabaret:320,receptie:1200,diner:500},price:2950,priceUnit:"per dag",fac:["Catering","Beamer en scherm","Geluid","Podium","Wifi","Goed met OV","Rolstoeltoegankelijk","Eigen bar","Garderobe"],desc:"Voormalige ijzergieterij aan het IJ met een hal van 1.400 m², hoge kranen en ruim daglicht. Geschikt voor grote congressen, productlanceringen en feesten tot laat. Vaste cateraar op locatie.",rating:5,email:"events@voorbeeld.nl",phone:"020 123 45 67",avail:"Doordeweeks vaak beschikbaar; weekenden in december vol."},
@@ -468,12 +497,12 @@ function card(v,m){
 
 /* ---------- startpagina ---------- */
 // Sociale bewijskracht: echte aanvragen eerst. Voorbeelden zijn altijd gelabeld en gaan uit met SHOW_SAMPLE_PROOF=false.
-const SHOW_SAMPLE_PROOF=true;
+const SHOW_SAMPLE_PROOF=!LIVE;
 const SAMPLE_BOOK=[["Jolanda","een bedrijfsuitje","v5",12],["Rik","een productlancering","v1",47],["Fatima","een heidag","v2",130],["Mark","een congres","v4",190],["Lotte","een pop-up shop","v3",260],["Daan","een verjaardag","v7",400]];
 const agoStr=m=>m<60?`${m} min geleden`:m<1440?`${Math.round(m/60)} uur geleden`:`${Math.round(m/1440)} dagen geleden`;
 function proofItems(n){
  const vOf=id=>venues.find(x=>x.id===id);
- const real=[...requests].sort((a,b)=>b.created-a.created).filter(r=>vOf(r.venue)&&r.name).slice(0,n).map(r=>({n:r.name.split(' ')[0],t:r.status==='Bevestigd'?'boekte':'vroeg aan:',e:(r.ev||'een bijeenkomst').toLowerCase(),v:vOf(r.venue),m:Math.max(1,Math.round((Date.now()-r.created)/6e4)),sample:false}));
+ const real=[...(LIVE?feedReq:requests)].sort((a,b)=>b.created-a.created).filter(r=>vOf(r.venue)&&r.name).slice(0,n).map(r=>({n:r.name.split(' ')[0],t:r.status==='Geboekt'?'boekte':'vroeg een offerte aan voor',e:(r.ev||'een bijeenkomst').toLowerCase(),v:vOf(r.venue),m:Math.max(1,Math.round((Date.now()-r.created)/6e4)),sample:false}));
  const smp=SHOW_SAMPLE_PROOF?SAMPLE_BOOK.map(([n,e,id,m])=>({n,t:'boekte',e,v:vOf(id),m,sample:true})).filter(x=>x.v):[];
  return [...real,...smp].slice(0,n);
 }
@@ -643,9 +672,13 @@ function viewDetail(v){
  $('#rf').addEventListener('submit',async e=>{
   e.preventDefault();
   const q={id:uid(),venue:v.id,venueName:v.name,ev:$('#r-ev').value,date:$('#r-d').value,people:+$('#r-p').value,name:$('#r-n').value.trim(),email:$('#r-e').value.trim(),phone:$('#r-t').value.trim(),msg:$('#r-m').value.trim(),created:Date.now(),status:'Nieuw'};
-  requests.push(q);await put('requests',q);
+  const btn=e.submitter;if(btn)btn.disabled=true;
+  const ok=await put('requests',q);if(btn)btn.disabled=false;
+  if(ok===false)return toast('Versturen lukte niet. Probeer het nog een keer.');
+  requests.push(q);
+  notify(`Nieuwe aanvraag: ${q.venueName}`,{Locatie:q.venueName,'Soort bijeenkomst':q.ev,Datum:q.date,Gasten:q.people,Naam:q.name,'E-mail':q.email,Telefoon:q.phone,Bericht:q.msg},q.email);
   $('#rf').hidden=true;
-  $('#rok').innerHTML=`<div class="ok"><b>Bedankt, ${esc(q.name)}.</b><br>Je aanvraag voor ${esc(q.ev.toLowerCase())} op ${new Date(q.date+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})} met ${q.people} gasten is opgeslagen.<p class="note">Demo: aanvragen worden nog niet gemaild. Je vindt ze onder Voeg je locatie toe → Aanvragen.</p></div>`;
+  $('#rok').innerHTML=`<div class="ok"><b>Bedankt, ${esc(q.name)}.</b><br>Je aanvraag voor ${esc(q.ev.toLowerCase())} op ${new Date(q.date+'T12:00').toLocaleDateString('nl-NL',{day:'numeric',month:'long',year:'numeric'})} met ${q.people} gasten is opgeslagen.${LIVE?'<p class="note">We nemen zo snel mogelijk contact met je op via e-mail.</p>':`<p class="note">Demo: aanvragen worden nog niet gemaild. Je vindt ze onder Voeg je locatie toe → Aanvragen.</p>`}</div>`;
  });
  $('#revf').addEventListener('submit',async e=>{
   e.preventDefault();
@@ -656,22 +689,28 @@ function viewDetail(v){
 }
 
 /* ---------- beheer ---------- */
+const myV=()=>LIVE&&!isAdm?venues.filter(v=>v._mine):venues;
+function viewLogin(){
+ $('#view').innerHTML=`<div class="wrap adm" style="max-width:560px"><h1>Voeg je locatie toe</h1><p class="lead" style="color:var(--mute);margin:10px 0 24px">Log in met je e-mailadres. Je krijgt een inloglink in je mail, een wachtwoord is niet nodig.</p>
+ <form id="lf" class="form" style="display:block"><label class="f" for="l-e">E-mailadres</label><input type="email" id="l-e" required autocomplete="email"><p><button class="btn pri big" type="submit">Stuur mij een inloglink</button></p><p class="note" id="lmsg">Open de link in deze browser.</p></form></div>`;
+}
 function viewAdmin(){
+ if(LIVE&&!me)return viewLogin();
  const nNew=requests.filter(r=>r.status==='Nieuw').length;
  if(S.adm==='new'&&!S.editing)S.editing=blank();
- $('#view').innerHTML=`<div class="wrap adm"><h1>Voeg je locatie toe</h1><p class="lead" style="color:var(--mute);max-width:56ch;margin:10px 0 0">Verhuur je ruimte via locaties.ai. Vul in wat je biedt; je locatie staat meteen online en aanvragen komen hier binnen.</p>
-  <div class="tabs"><button class="btn ${S.adm==='new'?'pri':''}" data-adm="new">Nieuwe locatie</button><button class="btn ${S.adm==='loc'?'pri':''}" data-adm="loc">Mijn locaties (${venues.length})</button><button class="btn ${S.adm==='req'?'pri':''}" data-adm="req">Aanvragen${nNew?` (${nNew} nieuw)`:''}</button><button class="btn ${S.adm==='data'?'pri':''}" data-adm="data">Back-up</button></div>
+ $('#view').innerHTML=`<div class="wrap adm"><h1>Voeg je locatie toe</h1><p class="lead" style="color:var(--mute);max-width:56ch;margin:10px 0 0">Verhuur je ruimte via locaties.ai. Vul in wat je biedt; ${LIVE&&!isAdm?'we bekijken je locatie en zetten hem dan online':'je locatie staat meteen online'}. Aanvragen komen hier binnen.</p>${LIVE?`<p class="note">Ingelogd als ${esc(me.email)}${isAdm?' · beheerder':''} · <button class="linkbtn" id="logout" type="button">Uitloggen</button></p>`:''}
+  <div class="tabs"><button class="btn ${S.adm==='new'?'pri':''}" data-adm="new">Nieuwe locatie</button><button class="btn ${S.adm==='loc'?'pri':''}" data-adm="loc">Mijn locaties (${myV().length})</button><button class="btn ${S.adm==='req'?'pri':''}" data-adm="req">Aanvragen${nNew?` (${nNew} nieuw)`:''}</button><button class="btn ${S.adm==='data'?'pri':''}" data-adm="data">Back-up</button></div>
   <div id="adm"></div></div>`;
  if(S.editing)return editForm(S.editing);
  if(S.adm==='loc'){
   $('#adm').innerHTML=`<p><button class="btn pri" id="newv">+ Nieuwe locatie</button></p>
   <div class="scroll"><table><thead><tr><th>Locatie</th><th>Plaats</th><th class="n">Max. pers.</th><th class="n">Prijs</th><th>Uitgelicht</th><th></th></tr></thead><tbody>
-  ${[...venues].sort((a,b)=>a.name.localeCompare(b.name,'nl')).map(v=>`<tr><td><a href="#l-${esc(v.id)}">${esc(v.name)}</a></td><td>${esc(v.city)}</td><td class="n">${maxCap(v)}</td><td class="n" style="white-space:nowrap">${eur(v.price)}</td><td>${v.featured?'Ja':''}</td><td style="white-space:nowrap;text-align:right"><button class="btn sm" data-edit="${esc(v.id)}">Bewerken</button> <button class="btn sm bad" data-del="${esc(v.id)}">Verwijderen</button></td></tr>`).join('')}</tbody></table></div>`;
+  ${[...myV()].sort((a,b)=>a.name.localeCompare(b.name,'nl')).map(v=>`<tr><td><a href="#l-${esc(v.id)}">${esc(v.name)}</a>${LIVE&&!v._pub?`<div class="note">Wacht op goedkeuring${isAdm?` · <button class="linkbtn" data-pub="${esc(v.id)}">Zet online</button>`:''}</div>`:''}</td><td>${esc(v.city)}</td><td class="n">${maxCap(v)}</td><td class="n" style="white-space:nowrap">${eur(v.price)}</td><td>${v.featured?'Ja':''}</td><td style="white-space:nowrap;text-align:right"><button class="btn sm" data-edit="${esc(v.id)}">Bewerken</button> <button class="btn sm bad" data-del="${esc(v.id)}">Verwijderen</button></td></tr>`).join('')}</tbody></table></div>`;
  }else if(S.adm==='req'){
   const r=[...requests].sort((a,b)=>b.created-a.created);
   $('#adm').innerHTML=r.length?`<div class="scroll"><table><thead><tr><th>Ontvangen</th><th>Locatie</th><th>Wat en wanneer</th><th>Contact</th><th>Status</th></tr></thead><tbody>${r.map(q=>`<tr><td style="white-space:nowrap">${new Date(q.created).toLocaleDateString('nl-NL')}</td><td>${esc(q.venueName)}</td><td>${esc(q.ev)}, ${esc(q.date)}, ${+q.people} gasten${q.msg?`<div class="note">${esc(q.msg)}</div>`:''}</td><td>${esc(q.name)}<div class="note">${esc(q.email)} ${esc(q.phone)}</div></td><td><select data-rs="${esc(q.id)}" style="min-width:130px" aria-label="Status">${['Nieuw','In behandeling','Geboekt','Afgewezen'].map(s=>`<option ${q.status===s?'selected':''}>${s}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Nog geen aanvragen. Ze verschijnen hier zodra iemand een locatie aanvraagt.</div>`;
  }else{
-  $('#adm').innerHTML=`<p class="note" style="max-width:60ch">Locaties en aanvragen staan in deze demo alleen in deze browser. Maak een back-up om ze over te zetten.</p>
+  $('#adm').innerHTML=`<p class="note" style="max-width:60ch">${LIVE?'Alles staat veilig in de database. Een back-up is handig als extra kopie.':'Locaties en aanvragen staan in deze demo alleen in deze browser. Maak een back-up om ze over te zetten.'}</p>${LIVE&&isAdm?`<p><button class="btn" id="seed" type="button">Voorbeeldlocaties toevoegen</button> <span class="note">Handig om te testen; verwijder ze later weer.</span></p>`:''}
   <p style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn pri" id="dl">Download back-up</button><button class="btn" id="cp">Kopieer als JSON</button></p>
   <label class="f" for="imp">Importeer back-up (.json)</label><input type="file" id="imp" accept=".json,application/json">
   <label class="f" for="paste">Of plak JSON</label><textarea id="paste" style="font:13px/1.4 ui-monospace,monospace;min-height:160px"></textarea>
@@ -751,6 +790,9 @@ function proofStart(){
 }
 const V=$('#view');
 V.addEventListener('submit',async e=>{
+ if(e.target.id==='lf'){e.preventDefault();const em=$('#l-e').value.trim(),b=e.submitter;b.disabled=true;
+  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname+'#aanbieden'}});b.disabled=false;
+  $('#lmsg').textContent=error?'Dat lukte niet: '+error.message:'Check je mail en klik op de link. Open hem in deze browser.';return}
  if(e.target.id==='aif'){e.preventDefault();const q=$('#aiq').value.trim();if(!q)return $('#aiq').focus();S.q=q;aiCtl?.abort();runSearch(q)}
  if(e.target.id==='mf'){e.preventDefault();S.q='';aiCtl?.abort();const city=$('#m-c').value.trim().toLowerCase();
   runSearch('',{ev:$('#m-ev').value||null,city:city||null,guests:+$('#m-g').value||null,budget:+$('#m-b').value||null,fac:[]})}
@@ -758,7 +800,9 @@ V.addEventListener('submit',async e=>{
   Object.assign(x,{name:$('#e-n').value.trim(),city:$('#e-c').value.trim(),type:$('#e-t').value,address:$('#e-a').value.trim(),price:+$('#e-p').value||0,priceUnit:$('#e-u').value,desc:$('#e-d').value.trim(),avail:$('#e-av').value.trim(),email:$('#e-em').value.trim(),phone:$('#e-ph').value.trim(),rating:+$('#e-r').value,featured:$('#e-ft').checked,
    suits:[...document.querySelectorAll('[name=suit]:checked')].map(i=>i.value),fac:[...document.querySelectorAll('[name=fac]:checked')].map(i=>i.value),cap:Object.fromEntries([...document.querySelectorAll('[data-cap]')].filter(i=>+i.value).map(i=>[i.dataset.cap,+i.value]))});
   if(!x.suits.length)return toast('Kies minstens één soort bijeenkomst.');
-  const i=venues.findIndex(v=>v.id===x.id);if(i>=0)venues[i]=x;else venues.push(x);await put('venues',x);S.editing=null;S.adm='loc';viewAdmin();toast(i>=0?`“${x.name}” opgeslagen.`:`“${x.name}” staat online.`)}
+  const i=venues.findIndex(v=>v.id===x.id);const ok=await put('venues',x);if(ok===false)return toast('Opslaan lukte niet. Probeer het nog een keer.');
+  if(LIVE&&i<0){x._mine=true;x._pub=isAdm;notify(`Nieuwe locatie aangemeld: ${x.name}`,{Locatie:x.name,Plaats:x.city,'E-mail':x.email,Telefoon:x.phone,Door:me?.email||''},x.email||me?.email)}
+  if(i>=0)venues[i]=x;else venues.push(x);S.editing=null;S.adm='loc';viewAdmin();toast(i>=0?`“${x.name}” opgeslagen.`:LIVE&&!isAdm?`Bedankt! “${x.name}” staat online zodra we hem hebben bekeken.`:`“${x.name}” staat online.`)}
 });
 V.addEventListener('click',async e=>{
  const t=e.target;
@@ -780,6 +824,9 @@ V.addEventListener('click',async e=>{
  if(t.id==='ecancel'){S.editing=null;if(S.adm==='new')S.adm='loc';viewAdmin()}
  const ed=t.closest('[data-edit]');if(ed){S.adm='loc';S.editing=JSON.parse(JSON.stringify(venues.find(v=>v.id===ed.dataset.edit)));viewAdmin()}
  const dl=t.closest('[data-del]');if(dl){const v=venues.find(x=>x.id===dl.dataset.del);venues=venues.filter(x=>x!==v);await del('venues',v.id);lastDel=v;viewAdmin();toast(`“${v.name}” verwijderd.`,true)}
+ if(t.id==='logout'){await sb.auth.signOut();await loadData();location.hash='#zoeken';return}
+ const pb=t.closest('[data-pub]');if(pb){const {error}=await sb.from('venues').update({published:true}).eq('id',pb.dataset.pub);if(error)return toast('Online zetten lukte niet.');const v=venues.find(x=>x.id===pb.dataset.pub);if(v)v._pub=true;viewAdmin();return toast(`“${v?.name}” staat online.`)}
+ if(t.id==='seed'){let n=0;for(const [i,x] of SAMPLE.entries()){const v=clean({...x,id:'v'+(i+1),created:Date.now()-i*1000});if(venues.some(y=>y.id===v.id))continue;if(await put('venues',v)!==false){v._pub=true;v._mine=true;venues.push(v);n++}}viewAdmin();return toast(`${n} voorbeeldlocaties toegevoegd.`)}
  const rp=t.closest('[data-rmph]');if(rp){S.editing.photos.splice(+rp.dataset.rmph,1);drawPh()}
  const json=()=>JSON.stringify({venues,requests},null,1),msg=s=>$('#dmsg').textContent=s;
  if(t.id==='dl'){try{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([json()],{type:'application/json'}));l.download=`locaties-${today()}.json`;l.click();msg('Download gestart. Gebeurt er niets, gebruik dan Kopieer.')}catch(err){msg('Downloaden kan hier niet. Gebruik Kopieer.')}}
@@ -803,22 +850,37 @@ V.addEventListener('input',e=>{const t=e.target;
 $('#tundo').addEventListener('click',async()=>{if(!lastDel)return;venues.push(lastDel);await put('venues',lastDel);lastDel=null;$('#toast').classList.remove('show');viewAdmin()});
 
 $('#logo').insertAdjacentHTML('afterbegin',LOGO('auto'));$('#flogo').insertAdjacentHTML('afterbegin',LOGO('dark'));
-(async()=>{
- db=await idb();
- venues=((await all('venues'))||[]).map(clean).filter(Boolean);requests=(await all('requests'))||[];const img=x=>typeof x==='string'&&x.startsWith('data:image/')?x:null;
- reviews=((await all('reviews'))||[]).filter(r=>r&&r.venue&&r.text).map(r=>({...r,name:String(r.name||''),text:String(r.text),ev:String(r.ev||''),rating:Math.max(1,Math.min(5,+r.rating||0)),photo:img(r.photo),avatar:img(r.avatar)}));
- let seeded=false,featDone=false;try{seeded=localStorage.getItem('lai-seeded')==='1';featDone=localStorage.getItem('lai-feat')==='1'}catch(e){}
- if(!venues.length&&!seeded){
-  venues=SAMPLE.map((s,i)=>clean({...s,id:'v'+(i+1),created:Date.now()-i*1000}));
-  for(const v of venues)await put('venues',v);
- }else if(!featDone){
-  /* eerdere demoversie: zet de uitgelichte voorbeeldlocaties alsnog aan */
-  for(const v of venues){if(SAMPLE.find(x=>x.name===v.name)?.featured&&!v.featured){v.featured=true;await put('venues',v)}}
- }
- let revDone=false;try{revDone=localStorage.getItem('lai-rev')==='1'}catch(e){}
- if(!revDone&&!reviews.length){const t=Date.now();for(const [i,[vid,name,ev,rating,text]] of SAMPLE_REV.entries()){if(!venues.some(v=>v.id===vid))continue;const r={id:'r'+(i+1),venue:vid,name,ev,rating,text,created:t-(i+1)*3*86400000,sample:true};reviews.push(r);await put('reviews',r)}}
- try{localStorage.setItem('lai-seeded','1');localStorage.setItem('lai-feat','1');localStorage.setItem('lai-rev','1')}catch(e){}
+const img=x=>typeof x==='string'&&x.startsWith('data:image/')?x:null;
+const cleanRev=l=>(l||[]).filter(r=>r&&r.venue&&r.text).map(r=>({...r,name:String(r.name||''),text:String(r.text),ev:String(r.ev||''),rating:Math.max(1,Math.min(5,+r.rating||0)),photo:img(r.photo),avatar:img(r.avatar)}));
+async function loadData(){
+ await whoami();known.clear();
+ venues=(await all('venues')).map(x=>{const v=clean(x);if(v){v._pub=x._pub;v._mine=x._mine}return v}).filter(Boolean);
+ requests=me?await all('requests'):[];reviews=cleanRev(await all('reviews'));
+ const f=await sb.rpc('public_feed');feedReq=(f.data||[]).map(r=>({...r,created:+r.created}));
  MAXB=Math.max(1000,Math.ceil(Math.max(0,...venues.map(v=>v.price||0))/250)*250);
+}
+(async()=>{
+ if(LIVE){
+  try{await sbInit();await loadData()}catch(e){console.warn(e);$('#view').innerHTML='<p class="wrap" style="padding-block:120px 40px">De locaties konden niet worden geladen. Ververs de pagina.</p>';return}
+  sb.auth.onAuthStateChange(async ev=>{if(ev==='SIGNED_IN'||ev==='SIGNED_OUT'){await loadData();route()}});
+  $('#demo-note')?.remove();
+ }else{
+ db=await idb();
+  venues=((await all('venues'))||[]).map(clean).filter(Boolean);requests=(await all('requests'))||[];const img=x=>typeof x==='string'&&x.startsWith('data:image/')?x:null;
+  reviews=((await all('reviews'))||[]).filter(r=>r&&r.venue&&r.text).map(r=>({...r,name:String(r.name||''),text:String(r.text),ev:String(r.ev||''),rating:Math.max(1,Math.min(5,+r.rating||0)),photo:img(r.photo),avatar:img(r.avatar)}));
+  let seeded=false,featDone=false;try{seeded=localStorage.getItem('lai-seeded')==='1';featDone=localStorage.getItem('lai-feat')==='1'}catch(e){}
+  if(!venues.length&&!seeded){
+   venues=SAMPLE.map((s,i)=>clean({...s,id:'v'+(i+1),created:Date.now()-i*1000}));
+   for(const v of venues)await put('venues',v);
+  }else if(!featDone){
+   /* eerdere demoversie: zet de uitgelichte voorbeeldlocaties alsnog aan */
+   for(const v of venues){if(SAMPLE.find(x=>x.name===v.name)?.featured&&!v.featured){v.featured=true;await put('venues',v)}}
+  }
+  let revDone=false;try{revDone=localStorage.getItem('lai-rev')==='1'}catch(e){}
+  if(!revDone&&!reviews.length){const t=Date.now();for(const [i,[vid,name,ev,rating,text]] of SAMPLE_REV.entries()){if(!venues.some(v=>v.id===vid))continue;const r={id:'r'+(i+1),venue:vid,name,ev,rating,text,created:t-(i+1)*3*86400000,sample:true};reviews.push(r);await put('reviews',r)}}
+  try{localStorage.setItem('lai-seeded','1');localStorage.setItem('lai-feat','1');localStorage.setItem('lai-rev','1')}catch(e){}
+  MAXB=Math.max(1000,Math.ceil(Math.max(0,...venues.map(v=>v.price||0))/250)*250);
+ }
  route();proofStart();
 })();
 (async()=>{try{if(window.claude?.use)sample=await window.claude.use('sample')}catch(e){sample=null}})();
