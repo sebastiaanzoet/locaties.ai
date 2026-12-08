@@ -3,13 +3,25 @@
 import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STEDEN, SOORTEN, BLOGS } from './gidsen-inhoud.mjs';
+import { STEDEN, SOORTEN as SOORTEN_BASIS, BLOGS } from './gidsen-inhoud.mjs';
+import { POPUP, REDIRECTS } from './popup-inhoud.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 // Het adres van de site. Koppel je een eigen domein, zet het hier en draai het script opnieuw.
 const SITE = (readFileSync(join(ROOT, 'scripts/site-url.txt'), 'utf8').trim() || 'https://sebastiaanzoet.github.io/locaties.ai').replace(/\/$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
-const ALL = [...STEDEN, ...SOORTEN, ...BLOGS];
+const PILLAR = POPUP.find(g => g.pillar);
+const SOORTEN = [...SOORTEN_BASIS, PILLAR];
+const ALL = [...STEDEN, ...SOORTEN_BASIS, ...BLOGS, ...POPUP];
+const BY = Object.fromEntries(ALL.map(g => [g.slug, g]));
+const NL_DATUM = d => new Date(d + 'T12:00:00Z').toLocaleDateString('nl-NL', { day: 'numeric', month: 'long', year: 'numeric' });
+// Tekst met eenvoudige links: [tekst](gids/slug/) of [tekst](https://...). Interne links krijgen het juiste pad ervoor.
+const fmt = (s, root) => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => {
+  const ext = /^https?:/.test(u);
+  return `<a href="${ext ? u : root + u}"${ext ? ' rel="noopener"' : ''}>${t}</a>`;
+});
+const plain = s => String(s).replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+const anker = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const LOGO = '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 51C9 38 1 29 1 19a19 19 0 0 1 38 0c0 10-8 19-19 32z" fill="#234A3D"/><path d="M11.5 31V19a8.5 8.5 0 0 1 17 0v12z" fill="#F7F3E9"/><path d="M15 31V20a5 5 0 0 1 10 0v11z" fill="#D9E1D2"/><circle cx="20" cy="26" r="2.2" fill="#C76C4D"/></svg>';
@@ -32,11 +44,18 @@ main p{margin:0 0 12px}
 .cta h2{color:var(--krijt);margin:0}.cta p{margin:6px 0 0;opacity:.85}
 .btn{display:inline-block;background:var(--klei);color:#fff;text-decoration:none;font:700 18px Manrope,sans-serif;padding:16px 26px;border-radius:99px;white-space:nowrap}.btn:hover{background:#b85d3f}
 details{border-bottom:1px solid var(--line);padding:14px 0}summary{font:700 18px Manrope,sans-serif;cursor:pointer}details p{margin:10px 0 0}
-.links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 28px;margin-top:12px}.links a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600}.links a:hover{color:#a9553a}
+.links{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 28px;margin-top:12px}.links a{display:block;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none;font-weight:600}.links a:hover{color:#a9553a}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}.cards a{display:block;background:#fff;border-radius:20px;padding:22px;text-decoration:none}.cards a:hover{box-shadow:0 16px 30px -20px rgb(35 74 61/.5)}.cards b{display:block;font:700 19px Manrope,sans-serif}.cards span{color:var(--mute);font-size:15px}
 footer{margin-top:clamp(56px,8vw,96px);background:var(--bos);color:var(--krijt);padding:40px 0}footer a{color:var(--krijt)}footer .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;justify-content:space-between;align-items:center}footer .logo{color:var(--krijt)}footer nav a{font:600 15px Inter,sans-serif;padding:4px 8px}
 .tl{font:400 18px Lora,Georgia,serif;margin-left:12px}
-@media (max-width:760px){nav a:not(.ncta){display:none}.links,.cards{grid-template-columns:1fr}}`;
+.meta{font-size:14px;color:var(--mute);margin:16px 0 0}
+.kort{background:#fff;border-left:4px solid var(--klei);border-radius:16px;padding:18px 22px;margin:28px 0 0}.kort b{display:block;font:700 14px Manrope,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#a9553a;margin-bottom:4px}.kort p{margin:0}
+.toc{margin:24px 0 0;padding:16px 22px;border:1px solid var(--line);border-radius:16px}.toc b{font:700 15px Manrope,sans-serif}.toc ol{margin:6px 0 0;padding-left:20px}.toc a{text-decoration:none}.toc a:hover{text-decoration:underline}
+main ul{margin:0 0 12px;padding-left:22px}main li{margin:0 0 6px}
+.bronnen{font-size:15px}.bronnen li{margin:0 0 4px}
+main p a,main li a{color:#a9553a}
+@media (max-width:760px){nav a:not(.ncta){display:none}.links,.cards{grid-template-columns:1fr}}
+@media (min-width:761px) and (max-width:1000px){.links{grid-template-columns:repeat(2,minmax(0,1fr))}}`;
 
 function page({ root, path, seo, omschrijving, body, jsonld = [], on = '' }) {
   const url = `${SITE}/${path}`;
@@ -68,38 +87,55 @@ ${jsonld.map(j => `<script type="application/ld+json">${JSON.stringify(j)}</scri
 const linkList = (root, cur) => `<div class="links">
 <div><h3>Per stad</h3>${STEDEN.map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.titel)} →</a>`).join('')}</div>
 <div><h3>Per soort ruimte</h3>${SOORTEN.map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.titel)} →</a>`).join('')}</div>
+<div><h3>Pop-up &amp; concept store</h3>${POPUP.filter(g => !g.stad).map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.kortetitel || g.titel)} →</a>`).join('')}</div>
 <div><h3>Blogs</h3>${BLOGS.map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.titel)} →</a>`).join('')}</div></div>`;
 
 function guide(g) {
-  const root = '../../', path = `gids/${g.slug}/`;
-  const ctaKop = g.soort === 'stad' ? `Locaties in ${g.naam}` : g.soort === 'ruimte' ? `${g.naam} zoeken` : 'Vind jouw plek';
-  const body = `<div class="hero"><div class="wrap narrow"><p class="crumb"><a href="${root}gids/">Gidsen</a> · ${g.soort === 'blog' ? 'Blog' : esc(g.naam)}</p><h1>${esc(g.titel)}</h1><p class="lead">${esc(g.intro)}</p></div></div>
+  const root = '../../', path = `gids/${g.slug}/`, url = `${SITE}/${path}`;
+  const datum = g.bijgewerkt || TODAY;
+  const ctaKop = g.ctaKop || (g.soort === 'stad' ? `Locaties in ${g.naam}` : g.soort === 'ruimte' ? `${g.naam} zoeken` : 'Vind jouw plek');
+  const inPop = g.soort === 'popup' && !g.pillar;
+  const crumbs = [['Gidsen', 'gids/'], ...(inPop ? [[PILLAR.kortetitel || PILLAR.titel, `gids/${PILLAR.slug}/`]] : []), [g.kortetitel || g.titel, path]];
+  const crumbLabel = g.soort === 'blog' ? 'Blog' : g.soort === 'popup' ? (g.pillar ? 'Pop-up &amp; concept store' : `<a href="${root}gids/${PILLAR.slug}/">Pop-up winkel huren</a>`) : esc(g.naam);
+  // "Lees ook": eigen keuze, plus voor stadsgidsen de pop-up pagina van die stad.
+  const verwant = [...(g.verwant || []), ...(g.soort === 'stad' ? POPUP.filter(p => p.stad === g.naam).map(p => p.slug) : [])].map(s => BY[s]).filter(Boolean);
+  const lang = g.secties.length >= 4;
+  const sec = s => `<section id="${anker(s.kop)}"><h2>${esc(s.kop)}</h2>${(s.tekst || []).map(t => `<p>${fmt(t, root)}</p>`).join('')}${s.punten?.length ? `<ul>${s.punten.map(t => `<li>${fmt(t, root)}</li>`).join('')}</ul>` : ''}${(s.na || []).map(t => `<p>${fmt(t, root)}</p>`).join('')}</section>`;
+  const body = `<div class="hero"><div class="wrap narrow"><p class="crumb"><a href="${root}gids/">Gidsen</a> · ${crumbLabel}</p><h1>${esc(g.titel)}</h1><p class="lead">${fmt(g.intro, root)}</p>${g.soort === 'popup' ? `<p class="meta">Door de redactie van locaties.ai · Bijgewerkt op <time datetime="${datum}">${NL_DATUM(datum)}</time></p>` : ''}</div></div>
 <div class="wrap narrow">
-${g.secties.map(s => `<section><h2>${esc(s.kop)}</h2>${s.tekst.map(t => `<p>${esc(t)}</p>`).join('')}</section>`).join('\n')}
-<div class="cta"><div><h2>${esc(ctaKop)}</h2><p>Bekijk de plekken die passen en vraag direct een offerte aan.</p></div><a class="btn" href="${root}${g.app}">Bekijk locaties →</a></div>
-${g.faq?.length ? `<section><h2>Veelgestelde <em>vragen</em></h2>${g.faq.map(([v, a]) => `<details><summary>${esc(v)}</summary><p>${esc(a)}</p></details>`).join('')}</section>` : ''}
+${g.kort ? `<div class="kort"><b>Kort antwoord</b><p>${fmt(g.kort, root)}</p></div>` : ''}
+${lang ? `<div class="toc" role="navigation" aria-label="Op deze pagina"><b>Op deze pagina</b><ol>${g.secties.map(s => `<li><a href="#${anker(s.kop)}">${esc(s.kop)}</a></li>`).join('')}${g.faq?.length ? '<li><a href="#veelgestelde-vragen">Veelgestelde vragen</a></li>' : ''}</ol></div>` : ''}
+${g.secties.map(sec).join('\n')}
+<div class="cta"><div><h2>${esc(ctaKop)}</h2><p>${esc(g.ctaTekst || 'Bekijk de plekken die passen en vraag direct een offerte aan.')}</p></div><a class="btn" href="${root}${g.app}">Bekijk locaties →</a></div>
+${g.faq?.length ? `<section id="veelgestelde-vragen"><h2>Veelgestelde <em>vragen</em></h2>${g.faq.map(([v, a]) => `<details><summary>${esc(v)}</summary><p>${fmt(a, root)}</p></details>`).join('')}</section>` : ''}
+${verwant.length ? `<section><h2>Lees <em>ook</em></h2><div class="cards">${verwant.map(v => `<a href="${root}gids/${v.slug}/"><b>${esc(v.kortetitel || v.titel)}</b><span>${esc(v.omschrijving)}</span></a>`).join('')}</div></section>` : ''}
+${g.bronnen?.length ? `<section class="bronnen"><h2>Bronnen</h2><ul>${g.bronnen.map(([t, u]) => `<li><a href="${u}" rel="noopener">${esc(t)}</a></li>`).join('')}</ul><p>Regels kunnen veranderen en verschillen per gemeente. Check altijd de actuele informatie bij de bron of je gemeente.</p></section>` : ''}
 <section><h2>Meer <em>gidsen</em></h2>${linkList(root, g.slug)}</section>
 </div>`;
-  const jsonld = [
-    { '@context': 'https://schema.org', '@type': 'Article', headline: g.titel, description: g.omschrijving, inLanguage: 'nl-NL', mainEntityOfPage: `${SITE}/${path}`, image: `${SITE}/kas.webp`, dateModified: TODAY, publisher: { '@type': 'Organization', name: 'locaties.ai', url: `${SITE}/` } },
-    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [{ '@type': 'ListItem', position: 1, name: 'Gidsen', item: `${SITE}/gids/` }, { '@type': 'ListItem', position: 2, name: g.titel, item: `${SITE}/${path}` }] },
-  ];
-  if (g.faq?.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([v, a]) => ({ '@type': 'Question', name: v, acceptedAnswer: { '@type': 'Answer', text: a } })) });
+  const article = { '@context': 'https://schema.org', '@type': g.soort === 'blog' || g.soort === 'popup' ? 'BlogPosting' : 'Article', headline: g.titel, description: g.omschrijving, inLanguage: 'nl-NL', mainEntityOfPage: url, url, image: `${SITE}/kas.webp`, dateModified: datum, publisher: { '@type': 'Organization', name: 'locaties.ai', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/kas.webp` } } };
+  if (g.soort === 'popup') Object.assign(article, { datePublished: g.gepubliceerd || datum, author: { '@type': 'Organization', name: 'Redactie locaties.ai', url: `${SITE}/` }, ...(g.over ? { about: g.over.map(n => ({ '@type': 'Thing', name: n })) } : {}), ...(g.bronnen?.length ? { citation: g.bronnen.map(([, u]) => u) } : {}), ...(g.stad ? { spatialCoverage: { '@type': 'City', name: g.stad, containedInPlace: { '@type': 'Country', name: 'Nederland' } } } : {}) });
+  const jsonld = [article, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}/${p}` })) }];
+  if (g.faq?.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([v, a]) => ({ '@type': 'Question', name: v, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) });
   return { path, html: page({ root, path, seo: g.seo, omschrijving: g.omschrijving, body, jsonld, on: 'gids' }) };
+}
+
+function redirect(van, naar) {
+  const url = `${SITE}/${naar}`;
+  return { path: van, html: `<!DOCTYPE html><html lang="nl"><head><meta charset="utf-8"><title>Verhuisd</title><link rel="canonical" href="${url}"><meta name="robots" content="noindex,follow"><meta http-equiv="refresh" content="0; url=${url}"></head><body><p>Deze pagina is verhuisd naar <a href="${url}">${url}</a>.</p></body></html>\n`, skipSitemap: true };
 }
 
 function overview() {
   const root = '../', path = 'gids/';
   const cards = l => `<div class="cards">${l.map(g => `<a href="${root}gids/${g.slug}/"><b>${esc(g.titel)}</b><span>${esc(g.omschrijving)}</span></a>`).join('')}</div>`;
-  const body = `<div class="hero"><div class="wrap"><p class="crumb">Gidsen</p><h1>Ruimte voor <em>jouw plannen</em></h1><p class="lead">Tips en de beste plekken voor je meeting, congres, feest of pop-up. Per stad en per soort ruimte.</p></div></div>
-<div class="wrap"><section><h2>Per <em>stad</em></h2>${cards(STEDEN)}</section><section><h2>Per soort <em>ruimte</em></h2>${cards(SOORTEN)}</section><section><h2><em>Blogs</em></h2>${cards(BLOGS)}</section></div>`;
+  const body = `<div class="hero"><div class="wrap"><p class="crumb">Gidsen</p><h1>Ruimte voor <em>jouw plannen</em></h1><p class="lead">Tips en de beste plekken voor je meeting, congres, feest, pop-up store of concept store. Per stad en per soort ruimte.</p></div></div>
+<div class="wrap"><section><h2>Per <em>stad</em></h2>${cards(STEDEN)}</section><section><h2>Per soort <em>ruimte</em></h2>${cards(SOORTEN)}</section><section><h2>Pop-up &amp; <em>concept store</em></h2>${cards(POPUP.filter(g => !g.stad))}<h3>Pop-up store per stad</h3>${cards(POPUP.filter(g => g.stad))}</section><section><h2><em>Blogs</em></h2>${cards(BLOGS)}</section></div>`;
   return { path, html: page({ root, path, seo: 'Gidsen: locatie huren per stad en soort ruimte | locaties.ai', omschrijving: 'Tips en locaties per stad (Amsterdam, Rotterdam, Utrecht, Den Haag, Eindhoven) en per soort ruimte: vergader-, congres-, event-, feest-, verjaardags- en pop-up locatie.', body, on: 'gids' }) };
 }
 
 rmSync(join(ROOT, 'gids'), { recursive: true, force: true });
-const pages = [overview(), ...ALL.map(guide)];
+const pages = [overview(), ...ALL.map(guide), ...Object.entries(REDIRECTS).map(([v, n]) => redirect(v, n))];
 for (const p of pages) { const f = join(ROOT, p.path, 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, p.html); }
-const urls = ['', ...pages.map(p => p.path)];
+const urls = ['', ...pages.filter(p => !p.skipSitemap).map(p => p.path)];
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`${pages.length} pagina's gemaakt voor ${SITE}`);
