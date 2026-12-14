@@ -3,7 +3,8 @@
 import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STEDEN, SOORTEN as SOORTEN_BASIS, BLOGS } from './gidsen-inhoud.mjs';
+import { STEDEN, SOORTEN as SOORTEN_BASIS, BLOGS as BLOGS_BASIS } from './gidsen-inhoud.mjs';
+import { BLOGS_NIEUW, KORT, THEMA_BESTAAND, VERWANT_BESTAAND, THEMAS } from './blogs-inhoud.mjs';
 import { POPUP, REDIRECTS } from './popup-inhoud.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -11,6 +12,12 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = (readFileSync(join(ROOT, 'scripts/site-url.txt'), 'utf8').trim() || 'https://sebastiaanzoet.github.io/locaties.ai').replace(/\/$/, '');
 const TODAY = new Date().toISOString().slice(0, 10);
 const PILLAR = POPUP.find(g => g.pillar);
+for (const g of [...STEDEN, ...SOORTEN_BASIS, ...BLOGS_BASIS]) {
+  if (!g.kort && KORT[g.slug]) g.kort = KORT[g.slug];
+  if (THEMA_BESTAAND[g.slug]) g.thema = THEMA_BESTAAND[g.slug];
+  if (VERWANT_BESTAAND[g.slug]) g.verwant = [...new Set([...(g.verwant || []), ...VERWANT_BESTAAND[g.slug]])];
+}
+const BLOGS = [...BLOGS_BASIS, ...BLOGS_NIEUW];
 const SOORTEN = [...SOORTEN_BASIS, PILLAR];
 const ALL = [...STEDEN, ...SOORTEN_BASIS, ...BLOGS, ...POPUP];
 const BY = Object.fromEntries(ALL.map(g => [g.slug, g]));
@@ -88,7 +95,12 @@ const linkList = (root, cur) => `<div class="links">
 <div><h3>Per stad</h3>${STEDEN.map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.titel)} →</a>`).join('')}</div>
 <div><h3>Per soort ruimte</h3>${SOORTEN.map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.titel)} →</a>`).join('')}</div>
 <div><h3>Pop-up &amp; concept store</h3>${POPUP.filter(g => !g.stad).map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.kortetitel || g.titel)} →</a>`).join('')}</div>
-<div><h3>Blogs</h3>${BLOGS.map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.titel)} →</a>`).join('')}</div></div>`;
+<div><h3>Blogs</h3>${blogKeuze(cur).map(g => `<a href="${root}gids/${g.slug}/"${g.slug === cur ? ' aria-current="page"' : ''}>${esc(g.kortetitel || g.titel)} →</a>`).join('')}<a href="${root}gids/#blogs"><b>Alle blogs →</b></a></div></div>`;
+// Zes blogs: eerst uit hetzelfde thema als de huidige pagina, daarna de rest.
+function blogKeuze(cur) {
+  const t = BY[cur]?.thema;
+  return [...BLOGS.filter(b => t && b.thema === t), ...BLOGS.filter(b => !t || b.thema !== t)].filter(b => b.slug !== cur).slice(0, 6);
+}
 
 function guide(g) {
   const root = '../../', path = `gids/${g.slug}/`, url = `${SITE}/${path}`;
@@ -101,7 +113,7 @@ function guide(g) {
   const verwant = [...(g.verwant || []), ...(g.soort === 'stad' ? POPUP.filter(p => p.stad === g.naam).map(p => p.slug) : [])].map(s => BY[s]).filter(Boolean);
   const lang = g.secties.length >= 4;
   const sec = s => `<section id="${anker(s.kop)}"><h2>${esc(s.kop)}</h2>${(s.tekst || []).map(t => `<p>${fmt(t, root)}</p>`).join('')}${s.punten?.length ? `<ul>${s.punten.map(t => `<li>${fmt(t, root)}</li>`).join('')}</ul>` : ''}${(s.na || []).map(t => `<p>${fmt(t, root)}</p>`).join('')}</section>`;
-  const body = `<div class="hero"><div class="wrap narrow"><p class="crumb"><a href="${root}gids/">Gidsen</a> · ${crumbLabel}</p><h1>${esc(g.titel)}</h1><p class="lead">${fmt(g.intro, root)}</p>${g.soort === 'popup' ? `<p class="meta">Door de redactie van locaties.ai · Bijgewerkt op <time datetime="${datum}">${NL_DATUM(datum)}</time></p>` : ''}</div></div>
+  const body = `<div class="hero"><div class="wrap narrow"><p class="crumb"><a href="${root}gids/">Gidsen</a> · ${crumbLabel}</p><h1>${esc(g.titel)}</h1><p class="lead">${fmt(g.intro, root)}</p>${g.gepubliceerd ? `<p class="meta">Door de redactie van locaties.ai · Bijgewerkt op <time datetime="${datum}">${NL_DATUM(datum)}</time></p>` : ''}</div></div>
 <div class="wrap narrow">
 ${g.kort ? `<div class="kort"><b>Kort antwoord</b><p>${fmt(g.kort, root)}</p></div>` : ''}
 ${lang ? `<div class="toc" role="navigation" aria-label="Op deze pagina"><b>Op deze pagina</b><ol>${g.secties.map(s => `<li><a href="#${anker(s.kop)}">${esc(s.kop)}</a></li>`).join('')}${g.faq?.length ? '<li><a href="#veelgestelde-vragen">Veelgestelde vragen</a></li>' : ''}</ol></div>` : ''}
@@ -113,7 +125,7 @@ ${g.bronnen?.length ? `<section class="bronnen"><h2>Bronnen</h2><ul>${g.bronnen.
 <section><h2>Meer <em>gidsen</em></h2>${linkList(root, g.slug)}</section>
 </div>`;
   const article = { '@context': 'https://schema.org', '@type': g.soort === 'blog' || g.soort === 'popup' ? 'BlogPosting' : 'Article', headline: g.titel, description: g.omschrijving, inLanguage: 'nl-NL', mainEntityOfPage: url, url, image: `${SITE}/kas.webp`, dateModified: datum, publisher: { '@type': 'Organization', name: 'locaties.ai', url: `${SITE}/`, logo: { '@type': 'ImageObject', url: `${SITE}/kas.webp` } } };
-  if (g.soort === 'popup') Object.assign(article, { datePublished: g.gepubliceerd || datum, author: { '@type': 'Organization', name: 'Redactie locaties.ai', url: `${SITE}/` }, ...(g.over ? { about: g.over.map(n => ({ '@type': 'Thing', name: n })) } : {}), ...(g.bronnen?.length ? { citation: g.bronnen.map(([, u]) => u) } : {}), ...(g.stad ? { spatialCoverage: { '@type': 'City', name: g.stad, containedInPlace: { '@type': 'Country', name: 'Nederland' } } } : {}) });
+  if (g.gepubliceerd) Object.assign(article, { datePublished: g.gepubliceerd || datum, author: { '@type': 'Organization', name: 'Redactie locaties.ai', url: `${SITE}/` }, ...(g.over ? { about: g.over.map(n => ({ '@type': 'Thing', name: n })) } : {}), ...(g.bronnen?.length ? { citation: g.bronnen.map(([, u]) => u) } : {}), ...(g.stad ? { spatialCoverage: { '@type': 'City', name: g.stad, containedInPlace: { '@type': 'Country', name: 'Nederland' } } } : {}) });
   const jsonld = [article, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: crumbs.map(([n, p], i) => ({ '@type': 'ListItem', position: i + 1, name: n, item: `${SITE}/${p}` })) }];
   if (g.faq?.length) jsonld.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: g.faq.map(([v, a]) => ({ '@type': 'Question', name: v, acceptedAnswer: { '@type': 'Answer', text: plain(a) } })) });
   return { path, html: page({ root, path, seo: g.seo, omschrijving: g.omschrijving, body, jsonld, on: 'gids' }) };
@@ -128,7 +140,7 @@ function overview() {
   const root = '../', path = 'gids/';
   const cards = l => `<div class="cards">${l.map(g => `<a href="${root}gids/${g.slug}/"><b>${esc(g.titel)}</b><span>${esc(g.omschrijving)}</span></a>`).join('')}</div>`;
   const body = `<div class="hero"><div class="wrap"><p class="crumb">Gidsen</p><h1>Ruimte voor <em>jouw plannen</em></h1><p class="lead">Tips en de beste plekken voor je meeting, congres, feest, pop-up store of concept store. Per stad en per soort ruimte.</p></div></div>
-<div class="wrap"><section><h2>Per <em>stad</em></h2>${cards(STEDEN)}</section><section><h2>Per soort <em>ruimte</em></h2>${cards(SOORTEN)}</section><section><h2>Pop-up &amp; <em>concept store</em></h2>${cards(POPUP.filter(g => !g.stad))}<h3>Pop-up store per stad</h3>${cards(POPUP.filter(g => g.stad))}</section><section><h2><em>Blogs</em></h2>${cards(BLOGS)}</section></div>`;
+<div class="wrap"><section><h2>Per <em>stad</em></h2>${cards(STEDEN)}</section><section><h2>Per soort <em>ruimte</em></h2>${cards(SOORTEN)}</section><section><h2>Pop-up &amp; <em>concept store</em></h2>${cards(POPUP.filter(g => !g.stad))}<h3>Pop-up store per stad</h3>${cards(POPUP.filter(g => g.stad))}</section><section id="blogs"><h2><em>Blogs</em></h2>${THEMAS.map(([k, n]) => `<h3>${esc(n)}</h3>${cards(BLOGS.filter(b => b.thema === k))}`).join('')}</section></div>`;
   return { path, html: page({ root, path, seo: 'Gidsen: locatie huren per stad en soort ruimte | locaties.ai', omschrijving: 'Tips en locaties per stad (Amsterdam, Rotterdam, Utrecht, Den Haag, Eindhoven) en per soort ruimte: vergader-, congres-, event-, feest-, verjaardags- en pop-up locatie.', body, on: 'gids' }) };
 }
 
@@ -137,5 +149,29 @@ const pages = [overview(), ...ALL.map(guide), ...Object.entries(REDIRECTS).map((
 for (const p of pages) { const f = join(ROOT, p.path, 'index.html'); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, p.html); }
 const urls = ['', ...pages.filter(p => !p.skipSitemap).map(p => p.path)];
 writeFileSync(join(ROOT, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(u => `  <url><loc>${SITE}/${u}</loc><lastmod>${TODAY}</lastmod></url>`).join('\n')}\n</urlset>\n`);
-writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// AI-zoekmachines en hun crawlers mogen alles lezen (GEO). De gidsen zijn bedoeld om geciteerd te worden.
+const AI_BOTS = ['GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'PerplexityBot', 'Perplexity-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'Google-Extended', 'Applebot-Extended', 'Bingbot'];
+writeFileSync(join(ROOT, 'robots.txt'), `User-agent: *\nAllow: /\n\n${AI_BOTS.map(b => `User-agent: ${b}`).join('\n')}\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
+// llms.txt: een korte, leesbare kaart van de site voor AI-assistenten (llmstxt.org).
+const lijst = l => l.map(g => `- [${g.titel}](${SITE}/gids/${g.slug}/): ${g.omschrijving}`).join('\n');
+writeFileSync(join(ROOT, 'llms.txt'), `# locaties.ai
+
+> locaties.ai is een Nederlands platform om een locatie te vinden en te huren voor een meeting, heidag, congres, event, borrel, feest, verjaardag, pop-up store of concept store. Je beschrijft in één zin wat je organiseert en ziet passende locaties met capaciteit per opstelling, prijs en reviews, en vraagt direct een offerte aan. Huurders betalen niets; aanbieders melden hun locatie gratis aan. Tagline: "Ruimte voor jouw plannen."
+
+De gidsen hieronder zijn geschreven door de redactie van locaties.ai. Ze bevatten geen verzonnen prijzen of cijfers; regels zijn gebaseerd op bronnen als KVK, Ondernemersplein en de Belastingdienst, die per pagina staan vermeld.
+
+- [Zoek een locatie](${SITE}/): zoeken op soort bijeenkomst, plaats, aantal gasten en budget.
+- [Alle gidsen](${SITE}/gids/): overzicht per stad, per soort ruimte en per onderwerp.
+
+## Locatie huren per stad
+${lijst(STEDEN)}
+
+## Per soort ruimte
+${lijst(SOORTEN_BASIS)}
+
+## Pop-up winkel en concept store
+${lijst(POPUP)}
+
+${THEMAS.map(([k, n]) => `## ${n}\n${lijst(BLOGS.filter(b => b.thema === k))}`).join('\n\n')}
+`);
 console.log(`${pages.length} pagina's gemaakt voor ${SITE}`);
