@@ -3,9 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>locaties.ai</title>
-<meta name="description" content="Vind in één zin de perfecte locatie voor je congres, meeting, event, feest, verjaardag of pop-up shop. Ruimte voor jouw plannen.">
+<title>Locatie huren voor je meeting, event, feest of pop-up | locaties.ai</title>
+<meta name="description" content="Vind in één zin de perfecte locatie voor je congres, meeting, heidag, event, feest, verjaardag of pop-up store. Vergelijk plekken per stad en vraag direct een offerte aan.">
 <link rel="canonical" href="https://locaties.ai/">
+<meta property="og:type" content="website"><meta property="og:site_name" content="locaties.ai"><meta property="og:title" content="Locatie huren voor je meeting, event, feest of pop-up | locaties.ai"><meta property="og:description" content="Vind in één zin de perfecte locatie voor je congres, meeting, heidag, event, feest, verjaardag of pop-up store. Vergelijk plekken per stad en vraag direct een offerte aan."><meta property="og:url" content="https://locaties.ai/"><meta property="og:image" content="https://locaties.ai/kas.webp"><meta property="og:locale" content="nl_NL"><meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" type="text/plain" title="llms.txt" href="https://locaties.ai/llms.txt">
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","@id":"https://locaties.ai/#org","name":"locaties.ai","url":"https://locaties.ai/","logo":"https://locaties.ai/kas.webp","slogan":"Ruimte voor jouw plannen.","description":"Nederlands platform om een locatie te vinden en te huren voor meetings, congressen, events, feesten, verjaardagen, pop-up stores en concept stores.","areaServed":{"@type":"Country","name":"Nederland"}},{"@context":"https://schema.org","@type":"WebSite","@id":"https://locaties.ai/#site","name":"locaties.ai","url":"https://locaties.ai/","inLanguage":"nl-NL","publisher":{"@id":"https://locaties.ai/#org"}}]</script>
 <meta name="claude:search" content="Een zoekplatform voor eventlocaties met een AI-zoekbalk: je beschrijft in één zin wat je organiseert en krijgt de best passende locaties met een matchscore en uitleg. Je filtert op stad of Randstad, gasten en budget met een schuifbalk, leest reviews, vraagt een locatie aan of voegt je eigen locatie toe. Lijkt op een premium venue finder voor congressen, meetings, feesten en pop-up shops, in de huisstijl van locaties.ai: warm krijt, diep bosgroen en een kleiaccent, met lichte daglichtbeelden.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -243,6 +246,7 @@ input[type=range]{width:100%;accent-color:var(--klei);height:36px;margin:4px 0 0
 <div id="view"><p class="wrap" style="padding-block:120px 40px">Locaties laden…</p></div>
 <footer><div class="wrap"><div><a class="logo" href="#zoeken" id="flogo"><b>locaties<span>.ai</span></b></a><span class="tl">Ruimte voor jouw plannen.</span></div>
  <nav aria-label="Voettekst"><a href="#zoeken">Zoek een plek</a><a href="#alle">Alle locaties</a><a href="#reviews">Reviews</a><a href="gids/">Gidsen</a><a href="#voorwaarden">Voorwaarden</a><a href="#aanbieden">Voeg je locatie toe</a></nav>
+ <nav aria-label="Populaire gidsen" style="flex-basis:100%;display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px"><a href="gids/vergaderlocatie-huren/">Vergaderlocatie huren</a><a href="gids/eventlocatie-huren/">Eventlocatie huren</a><a href="gids/feestlocatie-huren/">Feestlocatie huren</a><a href="gids/pop-up-winkel-huren/">Pop-up winkel huren</a><a href="gids/concept-store-huren/">Concept store huren</a><a href="gids/locatie-huren-amsterdam/">Locatie huren Amsterdam</a><a href="gids/locatie-huren-rotterdam/">Locatie huren Rotterdam</a><a href="gids/locatie-huren-utrecht/">Locatie huren Utrecht</a><a href="gids/#blogs">Blogs</a></nav>
  <div style="font-size:13px" id="demo-note">Demo · voorbeeldlocaties en voorbeeldreviews zijn verzonnen.</div></div></footer>
 <div class="toast" id="toast"><span id="tmsg"></span><button id="tundo">Ongedaan maken</button></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
@@ -892,7 +896,7 @@ function toast(m,undo){$('#tmsg').textContent=m;$('#tundo').style.display=undo?'
 /* ---------- routing en events ---------- */
 function route(){
  const h=location.hash.slice(1),adm=h==='aanbieden'||h==='beheer';
- if(!h.startsWith('gids'))setMeta('locaties.ai · Ruimte voor jouw plannen','Vind in één zin de perfecte locatie voor je congres, meeting, event, feest, verjaardag of pop-up shop.');proofToggle(adm);
+ if(!h.startsWith('gids'))setMeta('Locatie huren voor je meeting, event, feest of pop-up | locaties.ai','Vind in één zin de perfecte locatie voor je congres, meeting, heidag, event, feest, verjaardag of pop-up store. Vergelijk plekken per stad en vraag direct een offerte aan.');proofToggle(adm);
  if(rmap){rmap.remove();rmap=null}
  const gd=h.startsWith('gids');$('#n-beheer').textContent=LIVE&&me?(isAdm?'Beheer':'Mijn locaties'):'Voeg je locatie toe';if(LIVE&&me&&!S.admSeen&&adm){S.admSeen=true;S.adm=isAdm?'req':'loc';S.editing=null}$('#n-zoeken').classList.toggle('on',!adm&&!gd);$('#n-gids').classList.toggle('on',gd);$('#n-beheer').classList.toggle('on',adm);
  if(h==='voorwaarden'){viewTerms();window.scrollTo(0,0)}
